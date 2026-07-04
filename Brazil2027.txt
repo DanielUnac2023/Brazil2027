@@ -1,3 +1,3 @@
 Brasil2026-Supabase: DWNVctyNmPEcFhnn
-SUPABASE_Key = sb_publishable_XJbyYZeO4egjxCPPcdF_Bg_Tmm3QcKf
-SUPABASE_URL = https://hmvhjolgoyxwkeywpead.supabase.co
+apiKey: "AIzaSyASnPyDR2tJswE7VyyqrIPIzmF-hn0zy1w"
+databaseURL: "https://brazil2027-3560c-default-rtdb.firebaseio.com/"

@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meta de Ahorros - Brazil2027</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <style>
         :root {
             --primary: #2ecc71;
@@ -76,7 +77,6 @@
         .monto-grande { font-size: 42px; font-weight: 800; color: var(--primary); margin: 5px 0 12px 0; }
         .monto-pequeno { font-size: 16px; font-weight: 700; color: var(--primary); }
 
-        /* Ajuste de Meta Configurable */
         .config-meta-inline {
             display: flex;
             justify-content: center;
@@ -306,14 +306,19 @@
     </div>
 
     <script>
+        // --- PEGA TUS CREDENCIALES DE FIREBASE AQUÍ ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyASnPyDR2tJswE7VyyqrIPIzmF-hn0zy1w",
+            databaseURL: "https://brazil2027-3560c-default-rtdb.firebaseio.com/"
+        };
+
+        // Inicializamos Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
         // Configuración Base de Integrantes
         const INTEGRANTES = ["Daniel", "Santiago", "Jaime", "Adry"];
-        let META_INDIVIDUAL = 6000000; // Valor de respaldo por defecto
-
-        // CONFIGURACIÓN SUPABASE
-        const SUPABASE_URL = "https://hmvhjolgoyxwkeywpead.supabase.co"; 
-        const SUPABASE_KEY = "sb_publishable_XJbyYZeO4egjxCPPcdF_Bg_Tmm3QcKf";
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let META_INDIVIDUAL = 6000000; // Respaldo inicial local
 
         // Elementos del DOM
         const toastEl = document.getElementById('toast-alert');
@@ -343,63 +348,59 @@
             setTimeout(() => { toastEl.style.display = 'none'; }, 3000);
         }
 
-        // GUARDAR META EN SUPABASE (Para que cambie en todos los dispositivos)
-        async function guardarNuevaMeta() {
+        // GUARDAR META EN FIREBASE REALTIME
+        function guardarNuevaMeta() {
             const nuevaMeta = parseFloat(inputMetaConfig.value);
             if (!nuevaMeta || nuevaMeta <= 0) {
                 showNotification("Ingresa una cantidad de meta válida", "error");
                 return;
             }
 
-            const { error } = await supabaseClient
-                .from('configuracion')
-                .upsert({ id: 'meta_app', valor_meta: nuevaMeta });
-
-            if (error) {
-                showNotification("Error al guardar la meta en la nube", "error");
-                console.error(error);
-            } else {
-                showNotification("¡Meta global sincronizada en la nube!");
-                await cargarDatos();
-            }
-        }
-
-        // CARGAR DATOS COMPLETOS (Lee la meta y los ahorros desde la nube)
-        async function cargarDatos() {
-            // 1. Traer la meta actual de Supabase
-            const { data: configData, error: configError } = await supabaseClient
-                .from('configuracion')
-                .select('valor_meta')
-                .eq('id', 'meta_app')
-                .single();
-
-            if (!configError && configData) {
-                META_INDIVIDUAL = configData.valor_meta;
-                inputMetaConfig.value = META_INDIVIDUAL;
-            }
-            
-            let META_GLOBAL = META_INDIVIDUAL * INTEGRANTES.length;
-
-            // 2. Traer los ahorros acumulados
-            const { data: ahorros, error: ahorrosError } = await supabaseClient
-                .from('ahorros')
-                .select('*')
-                .order('created_at', { ascending: false });
-
-            if (ahorrosError) {
-                showNotification("Error al actualizar datos", "error");
-                return;
-            }
-
-            let acumuladoPorPersona = { Daniel: 0, Santiago: 0, Jaime: 0, Adry: 0 };
-            let totalGlobal = 0;
-
-            ahorros.forEach(item => {
-                if (acumuladoPorPersona.hasOwnProperty(item.nombre)) {
-                    acumuladoPorPersona[item.nombre] += item.monto;
-                    totalGlobal += item.monto;
+            database.ref('configuracion/valor_meta').set(nuevaMeta, (error) => {
+                if (error) {
+                    showNotification("Error al guardar la meta", "error");
+                } else {
+                    showNotification("¡Meta global sincronizada en Firebase!");
                 }
             });
+        }
+
+        // ESCUCHADOR EN TIEMPO REAL (Firebase actualiza la pantalla al instante si algo cambia)
+        function iniciarSincronizacionRealtime() {
+            // Escuchar cambios en la meta configurada
+            database.ref('configuracion/valor_meta').on('value', (snapshot) => {
+                const valor = snapshot.val();
+                if(valor) {
+                    META_INDIVIDUAL = valor;
+                    inputMetaConfig.value = META_INDIVIDUAL;
+                }
+                procesarYRenderizarContenido();
+            });
+
+            // Escuchar cambios en el nodo de ahorros
+            database.ref('ahorros').on('value', (snapshot) => {
+                procesarYRenderizarContenido(snapshot.val());
+            });
+        }
+
+        function procesarYRenderizarContenido(ahorrosRaw) {
+            let META_GLOBAL = META_INDIVIDUAL * INTEGRANTES.length;
+            let acumuladoPorPersona = { Daniel: 0, Santiago: 0, Jaime: 0, Adry: 0 };
+            let totalGlobal = 0;
+            let listaAhorrosOrdenada = [];
+
+            if (ahorrosRaw) {
+                Object.keys(ahorrosRaw).forEach(id => {
+                    const item = ahorrosRaw[id];
+                    if (acumuladoPorPersona.hasOwnProperty(item.nombre)) {
+                        acumuladoPorPersona[item.nombre] += item.monto;
+                        totalGlobal += item.monto;
+                    }
+                    listaAhorrosOrdenada.push({ id: id, ...item });
+                });
+                // Ordenar por fecha descendente (más reciente primero)
+                listaAhorrosOrdenada.sort((a, b) => b.created_at - a.created_at);
+            }
 
             // Renderizar Interfaz Global
             document.getElementById('global-actual').textContent = `$${totalGlobal.toLocaleString('es-ES', { minimumFractionDigits: 0 })}`;
@@ -420,12 +421,12 @@
 
             // Pintar Historial Completo
             listaAhorrosEl.innerHTML = '';
-            if(ahorros.length === 0) {
+            if(listaAhorrosOrdenada.length === 0) {
                 listaAhorrosEl.innerHTML = '<div style="color: var(--muted); text-align:center; padding-top:10px;">No hay aportes aún</div>';
                 return;
             }
 
-            ahorros.forEach(item => {
+            listaAhorrosOrdenada.forEach(item => {
                 const fecha = new Date(item.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute:'2-digit' });
                 const div = document.createElement('div');
                 div.className = 'historial-item';
@@ -444,8 +445,8 @@
             });
         }
 
-        // Procesar Envíos y Ediciones del Formulario
-        formularioEl.addEventListener('submit', async (e) => {
+        // Procesar Envíos (Inserción y Actualización)
+        formularioEl.addEventListener('submit', (e) => {
             e.preventDefault();
             const nombreSelect = document.getElementById('nombre');
             const montoInput = document.getElementById('monto');
@@ -454,33 +455,36 @@
             const monto = parseFloat(montoInput.value);
 
             if (editandoID) {
-                const { error } = await supabaseClient
-                    .from('ahorros')
-                    .update({ nombre: nombre, monto: monto })
-                    .eq('id', editandoID);
-
-                if (error) {
-                    showNotification("Error al modificar el aporte", "error");
-                } else {
-                    showNotification("¡Aporte modificado con éxito!");
-                    cancelarEdicion();
-                    await cargarDatos();
-                    switchTab('progreso');
-                }
+                // MODO EDICIÓN EN FIREBASE
+                database.ref('ahorros/' + editandoID).update({
+                    nombre: nombre,
+                    monto: monto
+                }, (error) => {
+                    if (error) {
+                        showNotification("Error al modificar el aporte", "error");
+                    } else {
+                        showNotification("¡Aporte modificado con éxito!");
+                        cancelarEdicion();
+                        switchTab('progreso');
+                    }
+                });
             } else {
-                const { error } = await supabaseClient
-                    .from('ahorros')
-                    .insert([{ nombre: nombre, monto: monto }]);
-
-                if (error) {
-                    showNotification("Error al guardar el aporte", "error");
-                } else {
-                    montoInput.value = '';
-                    nombreSelect.selectedIndex = 0;
-                    showNotification("¡Ahorro registrado correctamente!");
-                    await cargarDatos();
-                    switchTab('progreso');
-                }
+                // MODO NUEVO EN FIREBASE
+                const nuevoAhorroRef = database.ref('ahorros').push();
+                nuevoAhorroRef.set({
+                    nombre: nombre,
+                    monto: monto,
+                    created_at: Firebase.database.ServerValue.TIMESTAMP
+                }, (error) => {
+                    if (error) {
+                        showNotification("Error al guardar el aporte", "error");
+                    } else {
+                        montoInput.value = '';
+                        nombreSelect.selectedIndex = 0;
+                        showNotification("¡Ahorro registrado correctamente!");
+                        switchTab('progreso');
+                    }
+                });
             }
         });
 
@@ -508,7 +512,7 @@
             document.getElementById('btn-cancel-edit').style.display = "none";
         }
 
-        async function eliminarAhorro(id) {
+        function eliminarAhorro(id) {
             const password = prompt("Por seguridad, ingresa el código de confirmación para eliminar este registro:");
             if (password === null) return;
             
@@ -517,22 +521,18 @@
                 return;
             }
 
-            const { error } = await supabaseClient
-                .from('ahorros')
-                .delete()
-                .eq('id', id);
-
-            if (error) {
-                showNotification("Error al intentar eliminar", "error");
-            } else {
-                showNotification("Aporte eliminado correctamente");
-                if (editandoID === id) cancelarEdicion();
-                await cargarDatos();
-            }
+            database.ref('ahorros/' + id).remove((error) => {
+                if (error) {
+                    showNotification("Error al intentar eliminar", "error");
+                } else {
+                    showNotification("Aporte eliminado correctamente");
+                    if (editandoID === id) cancelarEdicion();
+                }
+            });
         }
 
-        // Inicio Inicial
-        cargarDatos();
+        // Ejecutar los escuchadores en tiempo real al cargar la página
+        iniciarSincronizacionRealtime();
     </script>
 </body>
 </html>
