@@ -474,7 +474,7 @@
                 nuevoAhorroRef.set({
                     nombre: nombre,
                     monto: monto,
-                    created_at: Firebase.database.ServerValue.TIMESTAMP
+                    created_at: firebase.database.ServerValue.TIMESTAMP
                 }, (error) => {
                     if (error) {
                         showNotification("Error al guardar el aporte", "error");
