@@ -1,0 +1,42 @@
+/* Paleta de la app (tema oscuro, verde de marca). Ninguna vista ni hoja escribe un color: usa estas variables. */
+
+:root {
+    color-scheme: dark;
+
+    --primary: #2ecc71;
+    --primary-hover: #27ae60;
+    --primary-soft: rgba(46, 204, 113, .14);
+    --primary-border: rgba(46, 204, 113, .35);
+    --on-primary: #0b1f14;
+
+    --danger: #e74c3c;
+    --danger-soft: rgba(231, 76, 60, .14);
+    --danger-border: rgba(231, 76, 60, .40);
+    --danger-text: #ff8a7d;
+
+    --warning: #f1c40f;
+    --warning-soft: rgba(241, 196, 15, .14);
+    --warning-border: rgba(241, 196, 15, .40);
+
+    --info: #4aa3df;
+    --info-soft: rgba(74, 163, 223, .14);
+    --info-border: rgba(74, 163, 223, .40);
+
+    --background: #111827;
+    --card: #1f2937;
+    --card-soft: #263244;
+    --border: #374151;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --faint: #6b7280;
+    --overlay: rgba(3, 7, 18, .70);
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, .25);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, .5);
+    --focus: 0 0 0 3px rgba(46, 204, 113, .30);
+
+    --radius: 12px;
+    --radius-sm: 8px;
+    --sidebar-w: 260px;
+    --topbar-h: 56px;
+}
