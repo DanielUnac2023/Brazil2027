@@ -1,0 +1,31 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "ahorros": { ".read": true, ".write": true },
+    "configuracion": { ".read": true, ".write": true },
+
+    "seguridad": { ".read": false, ".write": false },
+
+    "integrantes": {
+      ".read": "auth != null",
+      "$nombre": {
+        ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
+        ".validate": "$nombre === 'Daniel' || $nombre === 'Santiago' || $nombre === 'Jaime' || $nombre === 'Adry'"
+      }
+    },
+
+    "miembros": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['integrante', 'email', 'codigo']) && newData.child('codigo').val() === root.child('seguridad/codigo_familia').val() && newData.child('email').val() === auth.token.email && newData.parent().parent().child('integrantes').child(newData.child('integrante').val()).val() === $uid",
+        "integrante": { ".validate": "newData.isString()" },
+        "email": { ".validate": "newData.isString()" },
+        "codigo": { ".validate": "newData.isString()" },
+        "$otro": { ".validate": false }
+      }
+    }
+  }
+}
