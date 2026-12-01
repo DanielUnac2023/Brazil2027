@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family-Pro - Iniciar sesión</title>
+    <link rel="stylesheet" href="../css/fuentes.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/componentes.css">
+</head>
+<body>
+<main class="ux-acceso">
+    <div class="ux-card ux-acceso-card">
+        <div class="ux-acceso-marca">
+            <h1><i class="fa-solid fa-people-roof"></i> Family-Pro</h1>
+            <p>Ahorros y pendientes de la familia</p>
+        </div>
+
+        <div class="ux-subtabs">
+            <a class="ux-subtab activo" href="login.html">Iniciar sesión</a>
+            <a class="ux-subtab" href="registro.html">Crear cuenta</a>
+        </div>
+
+        <form class="ux-form">
+            <div class="ux-campo">
+                <label for="correo">Correo</label>
+                <input class="ux-input" id="correo" type="email" autocomplete="email" placeholder="tu@correo.com">
+            </div>
+            <div class="ux-campo">
+                <label for="clave">Contraseña</label>
+                <input class="ux-input invalido" id="clave" type="password" autocomplete="current-password">
+                <span class="ux-error">Correo o contraseña incorrectos.</span>
+            </div>
+            <button class="ux-btn ux-btn-bloque" type="button"><i class="fa-solid fa-right-to-bracket"></i>Entrar</button>
+        </form>
+        <div class="ux-acceso-enlaces"><a href="#">Olvidé mi contraseña</a></div>
+    </div>
+</main>
+</body>
+</html>
