@@ -3,10 +3,43 @@
     ".read": false,
     ".write": false,
 
-    "ahorros": { ".read": true, ".write": true },
-    "configuracion": { ".read": true, ".write": true },
-
     "seguridad": { ".read": false, ".write": false },
+
+    "configuracion": {
+      ".read": "auth != null && root.child('miembros').child(auth.uid).exists()",
+      ".write": false
+    },
+
+    "proyectos": {
+      ".read": "auth != null && root.child('miembros').child(auth.uid).exists()",
+      "$id": {
+        ".write": "auth != null && root.child('miembros').child(auth.uid).child('integrante').exists() && newData.exists() && (!data.exists() || data.child('creado_por').val() === root.child('miembros').child(auth.uid).child('integrante').val())",
+        ".validate": "newData.hasChildren(['nombre', 'modo', 'meta', 'estado', 'creado_por', 'created_at']) && newData.child('creado_por').val() === (data.exists() ? data.child('creado_por').val() : root.child('miembros').child(auth.uid).child('integrante').val()) && (!data.exists() || newData.child('created_at').val() === data.child('created_at').val()) && (newData.child('modo').val() !== 'total_compartido' || newData.child('reparto').child('Daniel').val() + newData.child('reparto').child('Santiago').val() + newData.child('reparto').child('Jaime').val() + newData.child('reparto').child('Adry').val() === 100)",
+        "nombre": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+        "icono": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "modo": { ".validate": "newData.val() === 'por_persona' || newData.val() === 'total_compartido'" },
+        "meta": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "estado": { ".validate": "newData.val() === 'activo' || newData.val() === 'archivado'" },
+        "creado_por": { ".validate": "newData.isString()" },
+        "created_at": { ".validate": "newData.isNumber()" },
+        "reparto": {
+          "$n": { ".validate": "($n === 'Daniel' || $n === 'Santiago' || $n === 'Jaime' || $n === 'Adry') && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" }
+        },
+        "$otro": { ".validate": false }
+      }
+    },
+
+    "ahorros": {
+      ".read": "auth != null && root.child('miembros').child(auth.uid).exists()",
+      "$id": {
+        ".write": "auth != null && root.child('miembros').child(auth.uid).child('integrante').exists() && ((!data.exists() && newData.child('nombre').val() === root.child('miembros').child(auth.uid).child('integrante').val() && newData.parent().parent().child('proyectos').child(newData.child('proyecto_id').val()).child('estado').val() === 'activo') || (data.exists() && newData.exists() && data.child('nombre').val() === root.child('miembros').child(auth.uid).child('integrante').val() && newData.child('nombre').val() === data.child('nombre').val() && newData.child('created_at').val() === data.child('created_at').val() && (!data.child('proyecto_id').exists() || newData.child('proyecto_id').val() === data.child('proyecto_id').val())) || (data.exists() && !newData.exists() && data.child('nombre').val() === root.child('miembros').child(auth.uid).child('integrante').val()) || (data.exists() && newData.exists() && !data.child('proyecto_id').exists() && newData.child('proyecto_id').exists() && newData.child('nombre').val() === data.child('nombre').val() && newData.child('monto').val() === data.child('monto').val() && newData.child('created_at').val() === data.child('created_at').val()))",
+        ".validate": "newData.hasChildren(['nombre', 'monto', 'created_at']) && (data.exists() || newData.child('proyecto_id').exists()) && (!newData.child('proyecto_id').exists() || newData.parent().parent().child('proyectos').child(newData.child('proyecto_id').val()).exists())",
+        "nombre": { ".validate": "newData.val() === 'Daniel' || newData.val() === 'Santiago' || newData.val() === 'Jaime' || newData.val() === 'Adry'" },
+        "monto": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "created_at": { ".validate": "newData.isNumber()" },
+        "proyecto_id": { ".validate": "newData.isString()" }
+      }
+    },
 
     "integrantes": {
       ".read": "auth != null",
