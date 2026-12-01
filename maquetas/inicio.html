@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family-Pro -Inicio</title>
+    <link rel="stylesheet" href="../css/fuentes.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/componentes.css">
+</head>
+<body data-activo="inicio">
+<main class="ux-main">
+    <div class="ux-pagina">
+        <div>
+            <h1>Hola, Daniel</h1>
+            <p>Esto es lo que la familia tiene en marcha.</p>
+        </div>
+    </div>
+
+    <div class="ux-aviso ux-aviso-pendiente">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div><strong>Tienes 1 pendiente vencido</strong><span>«Pintar el carro» venció el 28 de nov.</span></div>
+    </div>
+
+    <h2 class="ux-etiqueta ux-mt-sm">Ahorros</h2>
+    <div class="ux-rejilla ux-rejilla-3 ux-mt-sm">
+        <a class="ux-card ux-nav-card" href="ahorro.html">
+            <div class="ux-nav-card-cab">
+                <div class="ux-nav-card-icono"><i class="fa-solid fa-plane"></i></div>
+                <div><h3>Brazil 2027</h3><small>Cada uno su meta</small></div>
+            </div>
+            <div class="ux-cifra-sm">$7.450.000</div>
+            <div class="ux-progreso"><span data-ancho="31"></span></div>
+            <div class="ux-nav-card-pie"><span>31 % de $24.000.000</span><span>4 integrantes</span></div>
+        </a>
+        <a class="ux-card ux-nav-card" href="ahorro.html">
+            <div class="ux-nav-card-cab">
+                <div class="ux-nav-card-icono"><i class="fa-solid fa-house-chimney"></i></div>
+                <div><h3>Casa propia</h3><small>Total compartido</small></div>
+            </div>
+            <div class="ux-cifra-sm">$1.200.000</div>
+            <div class="ux-progreso"><span data-ancho="6"></span></div>
+            <div class="ux-nav-card-pie"><span>6 % de $20.000.000</span><span>4 integrantes</span></div>
+        </a>
+        <button class="ux-card ux-nav-card ux-nav-card-nuevo" data-abrir="m-proyecto">
+            <span><i class="fa-solid fa-plus"></i><br>Nuevo proyecto de ahorro</span>
+        </button>
+    </div>
+
+    <h2 class="ux-etiqueta ux-mt ux-mt-sm">Pendientes</h2>
+    <div class="ux-rejilla ux-rejilla-3 ux-mt-sm">
+        <a class="ux-card ux-nav-card" href="pendientes.html">
+            <div class="ux-nav-card-cab">
+                <div class="ux-nav-card-icono alerta"><i class="fa-solid fa-list-check"></i></div>
+                <div><h3>Pendientes activos</h3><small>5 en total</small></div>
+            </div>
+            <div class="ux-fila">
+                <span class="ux-estado ux-estado-rojo">1 vencido</span>
+                <span class="ux-estado ux-estado-ambar">1 vence pronto</span>
+            </div>
+            <div class="ux-nav-card-pie"><span>Próximo: Reservar el campamento</span></div>
+        </a>
+        <a class="ux-card ux-nav-card" href="historial.html">
+            <div class="ux-nav-card-cab">
+                <div class="ux-nav-card-icono"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <div><h3>Completados</h3><small>Historial</small></div>
+            </div>
+            <div class="ux-cifra-sm">2</div>
+            <div class="ux-nav-card-pie"><span>Último: Revisión técnico-mecánica</span></div>
+        </a>
+    </div>
+</main>
+<script src="mock.js"></script>
+<script>document.querySelectorAll('[data-ancho]').forEach(e => e.style.width = e.dataset.ancho + '%');</script>
+</body>
+</html>

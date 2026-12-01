@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family-Pro -Pendientes</title>
+    <link rel="stylesheet" href="../css/fuentes.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/componentes.css">
+</head>
+<body data-activo="pendientes">
+<main class="ux-main">
+    <div class="ux-pagina">
+        <div>
+            <h1>Pendientes</h1>
+            <p>Lo que la familia tiene por hacer.</p>
+        </div>
+        <div class="ux-acciones">
+            <div class="ux-vista">
+                <button class="activo" data-vista="tabla" title="Ver como tabla"><i class="fa-solid fa-table-list"></i></button>
+                <button data-vista="tarjetas" title="Ver como tarjetas"><i class="fa-solid fa-table-cells-large"></i></button>
+            </div>
+            <button class="ux-btn" data-abrir="m-pendiente"><i class="fa-solid fa-plus"></i>Nuevo pendiente</button>
+        </div>
+    </div>
+
+    <div class="ux-subtabs">
+        <a class="ux-subtab activo" href="pendientes.html">Activos <span class="ux-contador">5</span></a>
+        <a class="ux-subtab" href="historial.html">Completados <span class="ux-contador">2</span></a>
+    </div>
+
+    <div class="ux-card ux-filtros">
+        <div class="ux-filtros-fila">
+            <div class="ux-campo ux-buscar"><label for="f-buscar">Buscar</label><input class="ux-input" id="f-buscar" placeholder="Descripción o justificación"></div>
+            <div class="ux-campo"><label for="f-cat">Categoría</label><select class="ux-select" id="f-cat"><option>Todas</option><option selected>Carro</option><option>Hogar</option><option>Campamento</option><option>Viaje</option><option>Música</option></select></div>
+            <div class="ux-campo"><label for="f-pri">Prioridad</label><select class="ux-select" id="f-pri"><option>Todas</option><option>Alta</option><option>Media</option><option>Baja</option></select></div>
+            <div class="ux-campo"><label for="f-resp">Responsable</label><select class="ux-select" id="f-resp"><option>Todos</option><option>Daniel</option><option>Santiago</option><option>Jaime</option><option>Adry</option></select></div>
+            <div class="ux-campo"><label for="f-orden">Ordenar por</label><select class="ux-select" id="f-orden"><option selected>Fecha de vencimiento</option><option>Categoría</option><option>Prioridad</option><option>Más recientes</option></select></div>
+            <button class="ux-btn ux-btn-borde"><i class="fa-solid fa-rotate-left"></i>Restablecer</button>
+        </div>
+        <div class="ux-filtros-aplicados">
+            <span class="ux-chip">Categoría: Carro <button aria-label="Quitar"><i class="fa-solid fa-xmark"></i></button></span>
+        </div>
+    </div>
+
+    <!-- Vista tabla: en celular cada fila se vuelve tarjeta -->
+    <div class="ux-card ux-tabla-envoltura" id="vista-tabla">
+        <table class="ux-tabla">
+            <thead><tr><th>Pendiente</th><th>Categoría</th><th>Prioridad</th><th>Responsable</th><th>Vence</th><th></th></tr></thead>
+            <tbody>
+                <tr>
+                    <td class="ux-titulo" data-label="Pendiente"><span class="ux-fuerte">Pintar el carro</span><span class="ux-secundario">Necesitamos pintarlo para poder venderlo.</span></td>
+                    <td data-label="Categoría"><span class="ux-estado ux-estado-gris">Carro</span></td>
+                    <td data-label="Prioridad"><span class="ux-estado ux-estado-rojo">Alta</span></td>
+                    <td data-label="Responsable">Daniel</td>
+                    <td data-label="Vence"><span class="ux-vence-vencido">28 nov · vencido</span></td>
+                    <td class="ux-acciones-celda">
+                        <button class="ux-btn ux-btn-sm" data-abrir="m-completar"><i class="fa-solid fa-check"></i>Completar</button>
+                        <button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" title="Editar" data-abrir="m-pendiente"><i class="fa-solid fa-pen"></i></button>
+                        <button class="ux-btn ux-btn-peligro-borde ux-btn-sm ux-btn-icono" title="Eliminar" data-abrir="m-confirmar"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="ux-titulo" data-label="Pendiente"><span class="ux-fuerte">Reservar el campamento</span><span class="ux-secundario">Los cupos se agotan en diciembre.</span></td>
+                    <td data-label="Categoría"><span class="ux-estado ux-estado-gris">Campamento</span></td>
+                    <td data-label="Prioridad"><span class="ux-estado ux-estado-ambar">Media</span></td>
+                    <td data-label="Responsable">Santiago</td>
+                    <td data-label="Vence"><span class="ux-vence-pronto">3 dic · en 2 días</span></td>
+                    <td class="ux-acciones-celda">
+                        <button class="ux-btn ux-btn-sm" data-abrir="m-completar"><i class="fa-solid fa-check"></i>Completar</button>
+                        <button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" title="Editar" data-abrir="m-pendiente"><i class="fa-solid fa-pen"></i></button>
+                        <button class="ux-btn ux-btn-peligro-borde ux-btn-sm ux-btn-icono" title="Eliminar" data-abrir="m-confirmar"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="ux-titulo" data-label="Pendiente"><span class="ux-fuerte">Afinar el piano</span><span class="ux-secundario">Está desafinado para los ensayos.</span></td>
+                    <td data-label="Categoría"><span class="ux-estado ux-estado-gris">Música</span></td>
+                    <td data-label="Prioridad"><span class="ux-estado ux-estado-ambar">Media</span></td>
+                    <td data-label="Responsable">Adry</td>
+                    <td data-label="Vence"><span class="ux-vence-normal">20 dic</span></td>
+                    <td class="ux-acciones-celda">
+                        <button class="ux-btn ux-btn-sm" data-abrir="m-completar"><i class="fa-solid fa-check"></i>Completar</button>
+                        <button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" title="Editar" data-abrir="m-pendiente"><i class="fa-solid fa-pen"></i></button>
+                        <button class="ux-btn ux-btn-peligro-borde ux-btn-sm ux-btn-icono" title="Eliminar" data-abrir="m-confirmar"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="ux-titulo" data-label="Pendiente"><span class="ux-fuerte">Renovar pasaportes</span><span class="ux-secundario">Vencen antes del viaje.</span></td>
+                    <td data-label="Categoría"><span class="ux-estado ux-estado-gris">Viaje</span></td>
+                    <td data-label="Prioridad"><span class="ux-estado ux-estado-rojo">Alta</span></td>
+                    <td data-label="Responsable">Jaime</td>
+                    <td data-label="Vence"><span class="ux-vence-normal">15 feb 2027</span></td>
+                    <td class="ux-acciones-celda">
+                        <button class="ux-btn ux-btn-sm" data-abrir="m-completar"><i class="fa-solid fa-check"></i>Completar</button>
+                        <button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" title="Editar" data-abrir="m-pendiente"><i class="fa-solid fa-pen"></i></button>
+                        <button class="ux-btn ux-btn-peligro-borde ux-btn-sm ux-btn-icono" title="Eliminar" data-abrir="m-confirmar"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="ux-titulo" data-label="Pendiente"><span class="ux-fuerte">Cambiar la llave del baño</span><span class="ux-secundario">Gotea desde hace semanas.</span></td>
+                    <td data-label="Categoría"><span class="ux-estado ux-estado-gris">Hogar</span></td>
+                    <td data-label="Prioridad"><span class="ux-estado ux-estado-azul">Baja</span></td>
+                    <td data-label="Responsable">Adry</td>
+                    <td data-label="Vence"><span class="ux-secundario">Sin fecha</span></td>
+                    <td class="ux-acciones-celda">
+                        <button class="ux-btn ux-btn-sm" data-abrir="m-completar"><i class="fa-solid fa-check"></i>Completar</button>
+                        <button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" title="Editar" data-abrir="m-pendiente"><i class="fa-solid fa-pen"></i></button>
+                        <button class="ux-btn ux-btn-peligro-borde ux-btn-sm ux-btn-icono" title="Eliminar" data-abrir="m-confirmar"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="ux-card-pie">Mostrando 5 de 5 pendientes</div>
+    </div>
+
+    <!-- Vista tarjetas -->
+    <div class="ux-rejilla ux-rejilla-3" id="vista-tarjetas" hidden>
+        <div class="ux-card ux-pendiente-card ux-vencido">
+            <h3>Pintar el carro</h3><p>Necesitamos pintarlo para poder venderlo.</p>
+            <div class="ux-pendiente-meta"><span class="ux-estado ux-estado-gris">Carro</span><span class="ux-estado ux-estado-rojo">Alta</span></div>
+            <div class="ux-pendiente-pie"><span>Daniel · <span class="ux-vence-vencido">vencido 28 nov</span></span>
+                <span class="ux-fila"><button class="ux-btn ux-btn-sm" data-abrir="m-completar"><i class="fa-solid fa-check"></i></button><button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" data-abrir="m-pendiente"><i class="fa-solid fa-pen"></i></button></span></div>
+        </div>
+        <div class="ux-card ux-pendiente-card ux-pronto">
+            <h3>Reservar el campamento</h3><p>Los cupos se agotan en diciembre.</p>
+            <div class="ux-pendiente-meta"><span class="ux-estado ux-estado-gris">Campamento</span><span class="ux-estado ux-estado-ambar">Media</span></div>
+            <div class="ux-pendiente-pie"><span>Santiago · <span class="ux-vence-pronto">3 dic</span></span>
+                <span class="ux-fila"><button class="ux-btn ux-btn-sm" data-abrir="m-completar"><i class="fa-solid fa-check"></i></button><button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" data-abrir="m-pendiente"><i class="fa-solid fa-pen"></i></button></span></div>
+        </div>
+        <div class="ux-card ux-pendiente-card">
+            <h3>Afinar el piano</h3><p>Está desafinado para los ensayos.</p>
+            <div class="ux-pendiente-meta"><span class="ux-estado ux-estado-gris">Música</span><span class="ux-estado ux-estado-ambar">Media</span></div>
+            <div class="ux-pendiente-pie"><span>Adry · 20 dic</span>
+                <span class="ux-fila"><button class="ux-btn ux-btn-sm" data-abrir="m-completar"><i class="fa-solid fa-check"></i></button><button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" data-abrir="m-pendiente"><i class="fa-solid fa-pen"></i></button></span></div>
+        </div>
+    </div>
+</main>
+
+<dialog class="ux-modal" id="m-pendiente"><form method="dialog">
+    <div class="ux-modal-cab"><h2>Nuevo pendiente</h2><button type="button" class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" data-cerrar aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="ux-modal-cuerpo"><div class="ux-form ux-form-2">
+        <div class="ux-campo ux-completo"><label for="n-desc">Descripción</label><input class="ux-input" id="n-desc" maxlength="200" value="Pintar el carro"></div>
+        <div class="ux-campo"><label for="n-cat">Categoría</label><select class="ux-select" id="n-cat"><option>Carro</option><option>Hogar</option><option>Campamento</option><option>Viaje</option><option>Música</option></select></div>
+        <div class="ux-campo"><label for="n-resp">Responsable</label><select class="ux-select" id="n-resp"><option>Daniel</option><option>Santiago</option><option>Jaime</option><option>Adry</option></select></div>
+        <div class="ux-campo"><label>Prioridad</label>
+            <div class="ux-opciones"><label><input type="radio" name="pri">Baja</label><label><input type="radio" name="pri">Media</label><label><input type="radio" name="pri" checked>Alta</label></div></div>
+        <div class="ux-campo"><label for="n-fecha">Fecha límite <span class="ux-opcional">(opcional)</span></label><input class="ux-input" id="n-fecha" type="date"></div>
+        <div class="ux-campo ux-completo"><label for="n-just">Justificación</label><textarea class="ux-textarea" id="n-just" maxlength="1000">Necesitamos pintarlo para poder venderlo.</textarea></div>
+    </div></div>
+    <div class="ux-modal-pie"><button type="button" class="ux-btn ux-btn-borde" data-cerrar>Cancelar</button><button class="ux-btn"><i class="fa-solid fa-floppy-disk"></i>Guardar</button></div>
+</form></dialog>
+
+<dialog class="ux-modal ux-modal-chico" id="m-completar"><div class="ux-modal-flex">
+    <div class="ux-confirm">
+        <div class="ux-confirm-icono ux-confirm-ok"><i class="fa-solid fa-check"></i></div>
+        <h2>¿Marcar como completado?</h2>
+        <p>Quedará en el historial a nombre de Daniel. Podrás reabrirlo si hace falta.</p>
+    </div>
+    <div class="ux-modal-pie ux-centrado"><button type="button" class="ux-btn ux-btn-borde" data-cerrar>Cancelar</button><button type="button" class="ux-btn" data-cerrar>Completar</button></div>
+</div></dialog>
+
+<dialog class="ux-modal ux-modal-chico" id="m-confirmar"><div class="ux-modal-flex">
+    <div class="ux-confirm">
+        <div class="ux-confirm-icono"><i class="fa-solid fa-trash"></i></div>
+        <h2>¿Eliminar «Pintar el carro»?</h2>
+        <p>Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="ux-modal-pie ux-centrado"><button type="button" class="ux-btn ux-btn-borde" data-cerrar>Cancelar</button><button type="button" class="ux-btn ux-btn-peligro" data-cerrar>Eliminar</button></div>
+</div></dialog>
+
+<script src="mock.js"></script>
+</body>
+</html>

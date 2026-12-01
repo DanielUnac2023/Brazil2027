@@ -1,0 +1,6 @@
+exclude:
+  - maquetas
+  - pruebas
+  - firebase.json
+  - database.rules.json
+  - README.md
