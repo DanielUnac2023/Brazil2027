@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family-Pro - Crear cuenta</title>
+    <link rel="stylesheet" href="../css/fuentes.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/componentes.css">
+</head>
+<body>
+<main class="ux-acceso">
+    <div class="ux-card ux-acceso-card">
+        <div class="ux-acceso-marca">
+            <h1><i class="fa-solid fa-people-roof"></i> Family-Pro</h1>
+            <p>Ahorros y pendientes de la familia</p>
+        </div>
+
+        <div class="ux-subtabs">
+            <a class="ux-subtab" href="login.html">Iniciar sesión</a>
+            <a class="ux-subtab activo" href="registro.html">Crear cuenta</a>
+        </div>
+
+        <!-- Paso 1: correo y contraseña. Paso 2 (la primera vez): integrante y código de familia -->
+        <form class="ux-form">
+            <div class="ux-campo">
+                <label for="correo">Correo</label>
+                <input class="ux-input" id="correo" type="email" autocomplete="email" placeholder="tu@correo.com">
+            </div>
+            <div class="ux-campo">
+                <label for="clave">Contraseña</label>
+                <input class="ux-input" id="clave" type="password" autocomplete="new-password">
+                <span class="ux-ayuda">Mínimo 6 caracteres.</span>
+            </div>
+            <hr class="ux-separador">
+            <div class="ux-campo">
+                <label for="integrante">¿Qué integrante eres?</label>
+                <select class="ux-select" id="integrante">
+                    <option value="" disabled selected>Selecciona tu nombre</option>
+                    <option>Daniel</option>
+                    <option>Santiago</option>
+                    <option disabled>Jaime (ya registrado)</option>
+                    <option>Adry</option>
+                </select>
+            </div>
+            <div class="ux-campo">
+                <label for="codigo">Código de familia</label>
+                <input class="ux-input" id="codigo" type="password" autocomplete="off">
+                <span class="ux-ayuda">Te lo da quien administra la app.</span>
+            </div>
+            <button class="ux-btn ux-btn-bloque" type="button"><i class="fa-solid fa-user-plus"></i>Crear cuenta</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

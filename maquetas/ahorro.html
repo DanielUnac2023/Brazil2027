@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family-Pro - Ahorro Brazil 2027</title>
+    <link rel="stylesheet" href="../css/fuentes.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/componentes.css">
+</head>
+<body data-activo="ahorro">
+<main class="ux-main">
+    <div class="ux-pagina">
+        <div>
+            <h1>Brazil 2027 ✈️</h1>
+            <p>Cada uno ahorra su meta de $6.000.000.</p>
+        </div>
+        <div class="ux-acciones">
+            <button class="ux-btn ux-btn-borde" data-abrir="m-historial"><i class="fa-solid fa-clock-rotate-left"></i>Historial</button>
+            <button class="ux-btn" data-abrir="m-aporte"><i class="fa-solid fa-plus"></i>Aportar</button>
+        </div>
+    </div>
+
+    <div class="ux-card">
+        <div class="ux-card-cuerpo ux-centro">
+            <div class="ux-etiqueta">Meta global colectiva</div>
+            <div class="ux-cifra">$7.450.000</div>
+            <div class="ux-progreso ux-mt-sm"><span data-ancho="31"></span></div>
+            <div class="ux-progreso-meta"><span>31,0 % de $24.000.000</span><span>Faltan $16.550.000</span></div>
+        </div>
+    </div>
+
+    <h2 class="ux-etiqueta ux-mt">Por integrante</h2>
+    <div class="ux-rejilla ux-rejilla-4 ux-mt-sm">
+        <div class="ux-card ux-integrante">
+            <div class="ux-integrante-cab"><span class="ux-integrante-nombre"><span class="ux-avatar">D</span>Daniel</span><span class="ux-estado ux-estado-azul">Tú</span></div>
+            <div class="ux-cifra-sm">$2.500.000</div>
+            <div class="ux-progreso ux-mt-sm"><span data-ancho="42"></span></div>
+            <div class="ux-progreso-meta"><span>42 %</span><span>de $6.000.000</span></div>
+        </div>
+        <div class="ux-card ux-integrante">
+            <div class="ux-integrante-cab"><span class="ux-integrante-nombre"><span class="ux-avatar">S</span>Santiago</span></div>
+            <div class="ux-cifra-sm">$1.800.000</div>
+            <div class="ux-progreso ux-mt-sm"><span data-ancho="30"></span></div>
+            <div class="ux-progreso-meta"><span>30 %</span><span>de $6.000.000</span></div>
+        </div>
+        <div class="ux-card ux-integrante">
+            <div class="ux-integrante-cab"><span class="ux-integrante-nombre"><span class="ux-avatar">J</span>Jaime</span></div>
+            <div class="ux-cifra-sm">$1.950.000</div>
+            <div class="ux-progreso ux-mt-sm"><span data-ancho="32.5"></span></div>
+            <div class="ux-progreso-meta"><span>32,5 %</span><span>de $6.000.000</span></div>
+        </div>
+        <div class="ux-card ux-integrante">
+            <div class="ux-integrante-cab"><span class="ux-integrante-nombre"><span class="ux-avatar">A</span>Adry</span></div>
+            <div class="ux-cifra-sm">$1.200.000</div>
+            <div class="ux-progreso ux-mt-sm"><span data-ancho="20"></span></div>
+            <div class="ux-progreso-meta"><span>20 %</span><span>de $6.000.000</span></div>
+        </div>
+    </div>
+
+    <div class="ux-fila ux-mt ux-fin">
+        <button class="ux-btn ux-btn-borde ux-btn-sm"><i class="fa-solid fa-pen"></i>Editar proyecto</button>
+        <button class="ux-btn ux-btn-borde ux-btn-sm" data-abrir="m-archivar"><i class="fa-solid fa-box-archive"></i>Archivar</button>
+    </div>
+</main>
+
+<!-- Aportar: siempre a nombre de quien inició sesión -->
+<dialog class="ux-modal ux-modal-chico" id="m-aporte"><form method="dialog">
+    <div class="ux-modal-cab"><h2>Registrar aporte</h2><button type="button" class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" data-cerrar aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="ux-modal-cuerpo"><div class="ux-form">
+        <div class="ux-aviso"><i class="fa-solid fa-circle-info"></i><div><strong>Aportas como Daniel</strong><span>Proyecto: Brazil 2027</span></div></div>
+        <div class="ux-campo"><label for="monto">Monto ($)</label><input class="ux-input" id="monto" type="number" inputmode="decimal" placeholder="Ej: 150000"></div>
+    </div></div>
+    <div class="ux-modal-pie"><button type="button" class="ux-btn ux-btn-borde" data-cerrar>Cancelar</button><button class="ux-btn"><i class="fa-solid fa-floppy-disk"></i>Registrar</button></div>
+</form></dialog>
+
+<!-- Historial: solo los aportes propios se editan y borran -->
+<dialog class="ux-modal ux-modal-ancho" id="m-historial"><div class="ux-modal-flex">
+    <div class="ux-modal-cab"><h2>Historial de aportes</h2><button type="button" class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" data-cerrar aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="ux-modal-cuerpo"><div class="ux-lista">
+        <div class="ux-lista-item"><div><span class="ux-fuerte">Daniel</span><span class="ux-secundario">28 nov, 14:20</span></div>
+            <div class="ux-lista-der"><span class="ux-monto">+$500.000</span>
+                <button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                <button class="ux-btn ux-btn-peligro-borde ux-btn-sm ux-btn-icono" title="Eliminar" data-abrir="m-confirmar"><i class="fa-solid fa-trash"></i></button></div></div>
+        <div class="ux-lista-item"><div><span class="ux-fuerte">Adry</span><span class="ux-secundario">25 nov, 09:05</span></div>
+            <div class="ux-lista-der"><span class="ux-monto">+$200.000</span></div></div>
+        <div class="ux-lista-item"><div><span class="ux-fuerte">Jaime</span><span class="ux-secundario">20 nov, 18:40</span></div>
+            <div class="ux-lista-der"><span class="ux-monto">+$450.000</span></div></div>
+        <div class="ux-lista-item"><div><span class="ux-fuerte">Daniel</span><span class="ux-secundario">12 nov, 11:00</span></div>
+            <div class="ux-lista-der"><span class="ux-monto">+$2.000.000</span>
+                <button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                <button class="ux-btn ux-btn-peligro-borde ux-btn-sm ux-btn-icono" title="Eliminar" data-abrir="m-confirmar"><i class="fa-solid fa-trash"></i></button></div></div>
+    </div></div>
+</div></dialog>
+
+<dialog class="ux-modal ux-modal-chico" id="m-confirmar"><div class="ux-modal-flex">
+    <div class="ux-confirm">
+        <div class="ux-confirm-icono"><i class="fa-solid fa-trash"></i></div>
+        <h2>¿Eliminar este aporte de $500.000?</h2>
+        <p>Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="ux-modal-pie ux-centrado"><button type="button" class="ux-btn ux-btn-borde" data-cerrar>Cancelar</button><button type="button" class="ux-btn ux-btn-peligro" data-cerrar>Eliminar</button></div>
+</div></dialog>
+
+<dialog class="ux-modal ux-modal-chico" id="m-archivar"><div class="ux-modal-flex">
+    <div class="ux-confirm">
+        <div class="ux-confirm-icono ux-confirm-info"><i class="fa-solid fa-box-archive"></i></div>
+        <h2>¿Archivar «Brazil 2027»?</h2>
+        <p>Dejará de aparecer en el menú. Sus aportes se conservan.</p>
+    </div>
+    <div class="ux-modal-pie ux-centrado"><button type="button" class="ux-btn ux-btn-borde" data-cerrar>Cancelar</button><button type="button" class="ux-btn" data-cerrar>Archivar</button></div>
+</div></dialog>
+
+<script src="mock.js"></script>
+<script>document.querySelectorAll('[data-ancho]').forEach(e => e.style.width = e.dataset.ancho + '%');</script>
+</body>
+</html>

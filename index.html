@@ -3,99 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meta de Ahorros - Brazil2027</title>
+    <title>Family-Pro</title>
+    <link rel="stylesheet" href="css/fuentes.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/componentes.css">
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-    <link rel="stylesheet" href="styles.css">
-    <script src="script.js" defer></script>
+    <script type="module" src="js/app.js"></script>
 </head>
 <body>
-    <div id="toast-alert" class="toast"></div>
-
-    <div class="container">
-        <h1>Project Brazil 2027 ✈️</h1>
-
-        <div class="nav-tabs">
-            <button class="tab-btn active" onclick="switchTab('progreso')">Progreso</button>
-            <button class="tab-btn" onclick="switchTab('aportar')">Aportar</button>
-        </div>
-
-        <div id="section-progreso" class="view-section active">
-            <div class="meta-box">
-                <h2>Meta Global Colectiva</h2>
-                <div class="monto-grande" id="global-actual">$0.00</div>
-                <div class="progress-container">
-                    <div class="progress-bar" id="global-bar"></div>
-                </div>
-                <div class="porcentaje" id="global-txt-porcentaje">0% de $0</div>
-            </div>
-
-            <div class="individual-grid">
-                <div class="config-meta-inline">
-                    <label style="font-size:13px;">Meta Individual ($):</label>
-                    <input type="number" id="input-meta-config" min="1">
-                    <button onclick="guardarNuevaMeta()">Sincronizar</button>
-                </div>
-                
-                <div class="user-row">
-                    <div class="user-info">
-                        <span class="user-name">Daniel</span>
-                        <span class="monto-pequeno" id="monto-Daniel">$0</span>
-                    </div>
-                    <div class="progress-container"><div class="progress-bar" id="bar-Daniel"></div></div>
-                </div>
-
-                <div class="user-row">
-                    <div class="user-info">
-                        <span class="user-name">Santiago</span>
-                        <span class="monto-pequeno" id="monto-Santiago">$0</span>
-                    </div>
-                    <div class="progress-container"><div class="progress-bar" id="bar-Santiago"></div></div>
-                </div>
-
-                <div class="user-row">
-                    <div class="user-info">
-                        <span class="user-name">Jaime</span>
-                        <span class="monto-pequeno" id="monto-Jaime">$0</span>
-                    </div>
-                    <div class="progress-container"><div class="progress-bar" id="bar-Jaime"></div></div>
-                </div>
-
-                <div class="user-row">
-                    <div class="user-info">
-                        <span class="user-name">Adry</span>
-                        <span class="monto-pequeno" id="monto-Adry">$0</span>
-                    </div>
-                    <div class="progress-container"><div class="progress-bar" id="bar-Adry"></div></div>
-                </div>
-            </div>
-        </div>
-
-        <div id="section-aportar" class="view-section">
-            <form id="ahorro-form">
-                <h3 id="form-title" style="margin:0; font-size:15px; color:var(--primary);">Registrar Nuevo Ahorro</h3>
-                <div class="input-group">
-                    <label for="nombre">¿Quién aporta?</label>
-                    <select id="nombre" required>
-                        <option value="" disabled selected>Selecciona tu nombre</option>
-                        <option value="Daniel">Daniel</option>
-                        <option value="Santiago">Santiago</option>
-                        <option value="Jaime">Jaime</option>
-                        <option value="Adry">Adry</option>
-                    </select>
-
-                    <label for="monto">Monto del Ahorro ($)</label>
-                    <input type="number" id="monto" placeholder="Ej: 150000" required min="0.01" step="0.01">
-                </div>
-                <button type="submit" class="btn-submit" id="btn-submit-text">Registrar Ahorro</button>
-                <button type="button" id="btn-cancel-edit" style="display:none; background:#374151; color:white; border:none; padding:8px; border-radius:8px; cursor:pointer;" onclick="cancelarEdicion()">Cancelar Edición</button>
-            </form>
-
-            <div class="historial">
-                <h3>Historial Completo</h3>
-                <div class="historial-list" id="lista-ahorros"></div>
-            </div>
-        </div>
-    </div>
+    <div id="raiz"></div>
+    <div class="ux-toasts" id="toasts" aria-live="polite"></div>
 </body>
 </html>

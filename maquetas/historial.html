@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family-Pro -Pendientes completados</title>
+    <link rel="stylesheet" href="../css/fuentes.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/componentes.css">
+</head>
+<body data-activo="historial">
+<main class="ux-main">
+    <div class="ux-pagina">
+        <div>
+            <h1>Pendientes</h1>
+            <p>Historial de lo que ya se resolvió.</p>
+        </div>
+    </div>
+
+    <div class="ux-subtabs">
+        <a class="ux-subtab" href="pendientes.html">Activos <span class="ux-contador">5</span></a>
+        <a class="ux-subtab activo" href="historial.html">Completados <span class="ux-contador">2</span></a>
+    </div>
+
+    <div class="ux-card ux-tabla-envoltura">
+        <table class="ux-tabla">
+            <thead><tr><th>Pendiente</th><th>Categoría</th><th>Completado por</th><th>Fecha</th><th></th></tr></thead>
+            <tbody>
+                <tr class="ux-fila-hecha">
+                    <td class="ux-titulo" data-label="Pendiente"><span class="ux-fuerte">Revisión técnico-mecánica</span><span class="ux-secundario">Necesaria para el traspaso del carro.</span></td>
+                    <td data-label="Categoría"><span class="ux-estado ux-estado-gris">Carro</span></td>
+                    <td data-label="Completado por">Jaime</td>
+                    <td data-label="Fecha"><span class="ux-estado ux-estado-verde"><i class="fa-solid fa-check"></i>20 nov 2026</span></td>
+                    <td class="ux-acciones-celda"><button class="ux-btn ux-btn-borde ux-btn-sm"><i class="fa-solid fa-rotate-left"></i>Reabrir</button></td>
+                </tr>
+                <tr class="ux-fila-hecha">
+                    <td class="ux-titulo" data-label="Pendiente"><span class="ux-fuerte">Comprar las maletas</span><span class="ux-secundario">Para el viaje a Brasil.</span></td>
+                    <td data-label="Categoría"><span class="ux-estado ux-estado-gris">Viaje</span></td>
+                    <td data-label="Completado por">Daniel</td>
+                    <td data-label="Fecha"><span class="ux-estado ux-estado-verde"><i class="fa-solid fa-check"></i>2 nov 2026</span></td>
+                    <td class="ux-acciones-celda"><button class="ux-btn ux-btn-borde ux-btn-sm"><i class="fa-solid fa-rotate-left"></i>Reabrir</button></td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="ux-card-pie">Mostrando 2 de 2 completados</div>
+    </div>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>
