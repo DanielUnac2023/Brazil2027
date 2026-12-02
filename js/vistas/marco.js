@@ -1,9 +1,11 @@
 // Marco de la app con sesión: barra superior (celular), menú lateral, contenido y modales fijos.
 
-import { NOMBRE_APP, PROYECTO_ACTUAL } from '../constantes.js';
+import { NOMBRE_APP } from '../constantes.js';
+import { estado } from '../ahorros.js';
 import { escapar } from '../ui.js';
 import { sesion } from '../sesion.js';
 import { modalesAhorro } from './ahorro.js';
+import { modalesPendientes } from './pendientes.js';
 
 export function marcoApp() {
     return `
@@ -22,16 +24,18 @@ export function marcoApp() {
         </div>
     </aside>
     <main class="ux-main" id="contenido"></main>
-    <div id="modales">${modalesAhorro()}</div>`;
+    <div id="modales">${modalesAhorro()}${modalesPendientes()}</div>`;
 }
 
 export function menuHtml(ruta) {
     const item = (activo, href, icono, texto) =>
         `<a class="ux-menu-item ${activo ? 'activo' : ''}" href="${href}"><i class="fa-solid ${icono}"></i>${escapar(texto)}</a>`;
+    const activos = estado.proyectos.filter((p) => p.estado !== 'archivado');
     return `
         ${item(ruta.nombre === 'inicio', '#/inicio', 'fa-house', 'Inicio')}
-        <div class="ux-menu-titulo">Ahorros</div>
-        ${item(ruta.nombre === 'ahorro' && ruta.id === PROYECTO_ACTUAL.id, `#/ahorros/${PROYECTO_ACTUAL.id}`, PROYECTO_ACTUAL.icono, PROYECTO_ACTUAL.nombre)}`;
+        ${item(ruta.nombre === 'pendientes' || ruta.nombre === 'historial', '#/pendientes', 'fa-list-check', 'Pendientes')}
+        ${activos.length ? '<div class="ux-menu-titulo">Ahorros</div>' : ''}
+        ${activos.map((p) => item(ruta.nombre === 'ahorro' && ruta.id === p.id, `#/ahorros/${encodeURIComponent(p.id)}`, p.icono || 'fa-piggy-bank', p.nombre)).join('')}`;
 }
 
 export function alternarMenu(abrir) {

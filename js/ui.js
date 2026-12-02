@@ -41,14 +41,14 @@ export function cerrarModal(id) {
 }
 
 // Pregunta antes de una acción destructiva. Devuelve una promesa con true o false.
-export function confirmar({ titulo, detalle = 'Esta acción no se puede deshacer.', icono = 'fa-trash', aceptar = 'Eliminar', peligro = true }) {
+export function confirmar({ titulo, detalle = 'Esta acción no se puede deshacer.', icono = 'fa-trash', aceptar = 'Eliminar', peligro = true, exito = false }) {
     return new Promise((resolver) => {
         const dialogo = document.createElement('dialog');
         dialogo.className = 'ux-modal ux-modal-chico';
         dialogo.innerHTML = `
             <div class="ux-modal-flex">
                 <div class="ux-confirm">
-                    <div class="ux-confirm-icono ${peligro ? '' : 'ux-confirm-info'}"><i class="fa-solid ${escapar(icono)}"></i></div>
+                    <div class="ux-confirm-icono ${peligro ? '' : exito ? 'ux-confirm-ok' : 'ux-confirm-info'}"><i class="fa-solid ${escapar(icono)}"></i></div>
                     <h2>${escapar(titulo)}</h2>
                     <p>${escapar(detalle)}</p>
                 </div>
