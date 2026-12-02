@@ -32,19 +32,20 @@ function textoVence(p) {
 }
 
 const botonEliminar = (p) => (esAutor(p)
-    ? `<button class="ux-btn ux-btn-peligro-borde ux-btn-sm ux-btn-icono" title="Eliminar" data-accion="eliminar-pendiente" data-id="${escapar(p.id)}"><i class="fa-solid fa-trash"></i></button>`
+    ? `<button class="ux-btn ux-btn-peligro-borde ux-btn-sm ux-btn-icono ux-solo-escritorio" title="Eliminar" data-accion="eliminar-pendiente" data-id="${escapar(p.id)}"><i class="fa-solid fa-trash"></i></button>`
     : '');
 
+// Tocar la fila abre el pendiente para editarlo; en celular es la única forma, junto con Completar.
 const filaPendiente = (p) => `
-    <tr>
+    <tr data-accion="abrir-pendiente" data-id="${escapar(p.id)}">
         <td class="ux-titulo" data-label="Pendiente"><span class="ux-fuerte">${escapar(p.descripcion)}</span><span class="ux-secundario">${escapar(p.justificacion)}</span></td>
         <td data-label="Categoría">${etiquetaCategoria(p.categoria_id)}</td>
         <td data-label="Prioridad">${etiquetaPrioridad(p.prioridad)}</td>
         <td data-label="Responsable">${escapar(p.responsable)}</td>
         <td data-label="Vence">${textoVence(p)}</td>
         <td class="ux-acciones-celda">
-            <button class="ux-btn ux-btn-sm" data-accion="completar-pendiente" data-id="${escapar(p.id)}"><i class="fa-solid fa-check"></i>Completar</button>
-            <button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono" title="Editar" data-accion="abrir-pendiente" data-id="${escapar(p.id)}"><i class="fa-solid fa-pen"></i></button>
+            <button class="ux-btn ux-btn-sm" title="Completar" data-accion="completar-pendiente" data-id="${escapar(p.id)}"><i class="fa-solid fa-check"></i><span class="ux-solo-escritorio">Completar</span></button>
+            <button class="ux-btn ux-btn-borde ux-btn-sm ux-btn-icono ux-solo-escritorio" title="Editar" data-accion="abrir-pendiente" data-id="${escapar(p.id)}"><i class="fa-solid fa-pen"></i></button>
             ${botonEliminar(p)}
         </td>
     </tr>`;
@@ -87,7 +88,11 @@ function chipsHtml() {
         `<span class="ux-chip">${escapar(texto)} <button type="button" data-accion="quitar-filtro" data-filtro="${clave}" aria-label="Quitar"><i class="fa-solid fa-xmark"></i></button></span>`).join('');
 }
 
-export function resultadosHtml(vista) {
+// En celular siempre es una lista compacta, así que la vista de tarjetas solo existe en pantallas anchas.
+export const esMovil = () => window.matchMedia('(max-width: 767px)').matches;
+
+export function resultadosHtml(vistaElegida) {
+    const vista = esMovil() ? 'tabla' : vistaElegida;
     const lista = activosFiltrados();
     if (lista.length === 0) {
         const mensaje = activos().length === 0
@@ -115,34 +120,36 @@ const subtabs = (activa) => `
         <a class="ux-subtab${activa === 'completados' ? ' activo' : ''}" href="#/pendientes/historial">Completados <span class="ux-contador" data-contador="completados">${completados().length}</span></a>
     </div>`;
 
-export function vistaPendientes(vista) {
+export function vistaPendientes(vista, filtrosAbiertos = false) {
     if (!estado.cargado) return cargando;
+    const extras = [filtros.categoria, filtros.prioridad, filtros.responsable].filter(Boolean).length;
     return `
     <div class="ux-pagina">
-        <div><h1>Pendientes</h1><p>Lo que la familia tiene por hacer.</p></div>
+        <div><h1>Pendientes</h1><p class="ux-solo-escritorio">Lo que la familia tiene por hacer.</p></div>
         <div class="ux-acciones">
-            <div class="ux-vista">
+            <div class="ux-vista ux-solo-escritorio">
                 <button data-accion="vista" data-vista="tabla" class="${vista === 'tabla' ? 'activo' : ''}" title="Ver como tabla"><i class="fa-solid fa-table-list"></i></button>
                 <button data-accion="vista" data-vista="tarjetas" class="${vista === 'tarjetas' ? 'activo' : ''}" title="Ver como tarjetas"><i class="fa-solid fa-table-cells-large"></i></button>
             </div>
-            <button class="ux-btn ux-btn-borde" data-accion="abrir-categorias"><i class="fa-solid fa-tags"></i>Categorías</button>
-            <button class="ux-btn" data-accion="abrir-pendiente"><i class="fa-solid fa-plus"></i>Nuevo pendiente</button>
+            <button class="ux-btn ux-btn-borde" data-accion="abrir-categorias" title="Categorías"><i class="fa-solid fa-tags"></i><span class="ux-solo-escritorio">Categorías</span></button>
+            <button class="ux-btn" data-accion="abrir-pendiente"><i class="fa-solid fa-plus"></i><span class="ux-solo-escritorio">Nuevo pendiente</span><span class="ux-solo-movil">Nuevo</span></button>
         </div>
     </div>
     ${subtabs('activos')}
-    <div class="ux-card ux-filtros">
+    <div class="ux-card ux-filtros${filtrosAbiertos ? ' abierto' : ''}">
         <div class="ux-filtros-fila">
             <div class="ux-campo ux-buscar"><label for="f-buscar">Buscar</label>
                 <input class="ux-input" id="f-buscar" data-filtro="texto" placeholder="Descripción o justificación" value="${escapar(filtros.texto)}"></div>
-            <div class="ux-campo"><label for="f-cat">Categoría</label>
+            <button type="button" class="ux-btn ux-btn-borde ux-solo-movil" data-accion="alternar-filtros"><i class="fa-solid fa-sliders"></i>Filtros y orden${extras ? ` (${extras})` : ''}</button>
+            <div class="ux-campo ux-filtro-extra"><label for="f-cat">Categoría</label>
                 <select class="ux-select" id="f-cat" data-filtro="categoria">${opcionesCategoria(filtros.categoria, true)}</select></div>
-            <div class="ux-campo"><label for="f-pri">Prioridad</label>
+            <div class="ux-campo ux-filtro-extra"><label for="f-pri">Prioridad</label>
                 <select class="ux-select" id="f-pri" data-filtro="prioridad">${opciones([['', 'Todas'], ...PRIORIDADES.map((p) => [p.valor, p.nombre])], filtros.prioridad)}</select></div>
-            <div class="ux-campo"><label for="f-resp">Responsable</label>
+            <div class="ux-campo ux-filtro-extra"><label for="f-resp">Responsable</label>
                 <select class="ux-select" id="f-resp" data-filtro="responsable">${opcionesResponsable(filtros.responsable, true)}</select></div>
-            <div class="ux-campo"><label for="f-orden">Ordenar por</label>
+            <div class="ux-campo ux-filtro-extra"><label for="f-orden">Ordenar por</label>
                 <select class="ux-select" id="f-orden" data-filtro="orden">${opciones([['vencimiento', 'Fecha de vencimiento'], ['categoria', 'Categoría'], ['prioridad', 'Prioridad'], ['recientes', 'Más recientes']], filtros.orden)}</select></div>
-            <button class="ux-btn ux-btn-borde" data-accion="restablecer-filtros"><i class="fa-solid fa-rotate-left"></i>Restablecer</button>
+            <button class="ux-btn ux-btn-borde ux-filtro-extra" data-accion="restablecer-filtros"><i class="fa-solid fa-rotate-left"></i>Restablecer</button>
         </div>
         <div class="ux-filtros-aplicados" id="pend-chips">${chipsHtml()}</div>
     </div>
@@ -161,6 +168,9 @@ export function actualizarPendientes(vista) {
     const selector = document.getElementById('f-cat');
     const nuevasOpciones = opcionesCategoria(filtros.categoria, true);
     if (selector && selector.innerHTML !== nuevasOpciones) selector.innerHTML = nuevasOpciones;
+    const extras = [filtros.categoria, filtros.prioridad, filtros.responsable].filter(Boolean).length;
+    const boton = document.querySelector('[data-accion="alternar-filtros"]');
+    if (boton) boton.innerHTML = `<i class="fa-solid fa-sliders"></i>Filtros y orden${extras ? ` (${extras})` : ''}`;
     return true;
 }
 
@@ -179,7 +189,7 @@ export function vistaHistorial() {
                     <td data-label="Categoría">${etiquetaCategoria(p.categoria_id)}</td>
                     <td data-label="Completado por">${escapar(p.completado_por)}</td>
                     <td data-label="Fecha"><span class="ux-estado ux-estado-verde"><i class="fa-solid fa-check"></i>${escapar(fechaHora(p.completado_at))}</span></td>
-                    <td class="ux-acciones-celda"><button class="ux-btn ux-btn-borde ux-btn-sm" data-accion="reabrir-pendiente" data-id="${escapar(p.id)}"><i class="fa-solid fa-rotate-left"></i>Reabrir</button></td>
+                    <td class="ux-acciones-celda"><button class="ux-btn ux-btn-borde ux-btn-sm" title="Reabrir" data-accion="reabrir-pendiente" data-id="${escapar(p.id)}"><i class="fa-solid fa-rotate-left"></i><span class="ux-solo-escritorio">Reabrir</span></button></td>
                 </tr>`).join('')}</tbody>
         </table>
         <div class="ux-card-pie">Mostrando ${plural(lista.length, 'completado', 'completados')}</div>`;
@@ -187,28 +197,6 @@ export function vistaHistorial() {
     <div class="ux-pagina"><div><h1>Pendientes</h1><p>Historial de lo que ya se resolvió.</p></div></div>
     ${subtabs('completados')}
     <div class="ux-card ux-tabla-envoltura">${cuerpo}</div>`;
-}
-
-/* ---------- Inicio ---------- */
-
-export function seccionPendientesInicio() {
-    const titulo = '<h2 class="ux-etiqueta ux-mt">Pendientes</h2>';
-    if (!estado.cargado) return titulo + cargando;
-    const lista = activos();
-    const tipos = lista.map((p) => vencimiento(p.fecha_limite).tipo);
-    const vencidos = tipos.filter((t) => t === 'vencido').length;
-    const proximos = tipos.filter((t) => t === 'pronto').length;
-    return `${titulo}
-    <div class="ux-rejilla ux-rejilla-3 ux-mt-sm">
-        <a class="ux-card ux-nav-card" href="#/pendientes">
-            <div class="ux-nav-card-cab">
-                <div class="ux-nav-card-icono${vencidos ? ' alerta' : ''}"><i class="fa-solid fa-list-check"></i></div>
-                <div><h3>Pendientes</h3><small>${plural(completados().length, 'completado', 'completados')} en el historial</small></div>
-            </div>
-            <div class="ux-cifra-sm">${lista.length} por hacer</div>
-            <div class="ux-nav-card-pie"><span>${plural(vencidos, 'vencido', 'vencidos')}</span><span>${plural(proximos, 'próximo', 'próximos')}</span></div>
-        </a>
-    </div>`;
 }
 
 /* ---------- Modales ---------- */
@@ -251,7 +239,9 @@ export function modalesPendientes() {
                 <div class="ux-campo ux-completo"><label for="n-just">Justificación</label>
                     <textarea class="ux-textarea" id="n-just" name="justificacion" maxlength="1000" placeholder="¿Por qué hay que hacerlo?" required></textarea></div>
             </div></div>
-            <div class="ux-modal-pie"><button type="button" class="ux-btn ux-btn-borde" data-cerrar>Cancelar</button>
+            <div class="ux-modal-pie">
+                <button type="button" class="ux-btn ux-btn-peligro-borde ux-pie-izq" id="m-pendiente-eliminar" data-accion="eliminar-pendiente" hidden><i class="fa-solid fa-trash"></i>Eliminar</button>
+                <button type="button" class="ux-btn ux-btn-borde" data-cerrar>Cancelar</button>
                 <button class="ux-btn" type="submit"><i class="fa-solid fa-floppy-disk"></i>Guardar</button></div>
         </form>
     </dialog>

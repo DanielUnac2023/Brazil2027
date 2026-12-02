@@ -8,16 +8,19 @@ import { rutaActual } from './router.js';
 import { alCambiarSesion, cerrarSesion, completarPerfil, iniciarSesion, mensajeDe, reenviarClave, registrar, sesion } from './sesion.js';
 import { abrirModal, alEnviar, alHacerClic, aviso, cerrarModal, confirmar, ejecutar, iniciarEventos, mostrarError } from './ui.js';
 import { cargandoHtml, vistaLogin, vistaPerfil, vistaRegistro } from './vistas/acceso.js';
-import { historialHtml, vistaAhorro, vistaInicio } from './vistas/ahorro.js';
+import { historialHtml, vistaAhorro } from './vistas/ahorro.js';
+import { vistaInicio } from './vistas/inicio.js';
 import { alternarMenu, marcoApp, menuHtml } from './vistas/marco.js';
 import {
     actualizarPendientes, categoriasHtml, guardarVista, opcionesCategoria, opcionesResponsable,
-    seccionPendientesInicio, vistaGuardada, vistaHistorial, vistaPendientes,
+    vistaGuardada, vistaHistorial, vistaPendientes,
 } from './vistas/pendientes.js';
 
 const raiz = document.getElementById('raiz');
 let marcoPuesto = false;
 let vistaPendientesActual = vistaGuardada();
+let filtrosAbiertos = false;
+let panelHome = 'ahorros';
 
 const titulo = (pagina) => { document.title = `${NOMBRE_APP} - ${pagina}`; };
 
@@ -41,19 +44,61 @@ function pintar() {
         titulo('Pendientes');
         // Con datos en vivo solo se repinta la lista, así el buscador no pierde el foco.
         if (contenido.dataset.pantalla !== 'pendientes' || !actualizarPendientes(vistaPendientesActual)) {
-            contenido.innerHTML = vistaPendientes(vistaPendientesActual);
+            contenido.innerHTML = vistaPendientes(vistaPendientesActual, filtrosAbiertos);
         }
     } else if (ruta.nombre === 'historial') {
         titulo('Pendientes completados');
         contenido.innerHTML = vistaHistorial();
     } else {
         titulo('Inicio');
-        contenido.innerHTML = vistaInicio() + seccionPendientesInicio();
+        contenido.innerHTML = vistaInicio(panelHome);
+        restaurarPanelHome();
     }
     contenido.dataset.pantalla = ruta.nombre;
     document.getElementById('categorias-lista').innerHTML = categoriasHtml();
     fijarAnchos();
 }
+
+/* ---------- Home: paneles deslizables ---------- */
+
+const indicePanel = (panel) => (panel === 'pendientes' ? 1 : 0);
+
+// Con datos en vivo el Home se pinta de nuevo; se vuelve al panel en el que estaba el usuario.
+function restaurarPanelHome() {
+    const contenedor = document.getElementById('home-deslizable');
+    if (contenedor) contenedor.scrollLeft = indicePanel(panelHome) * contenedor.clientWidth;
+}
+
+function marcarPestana(panel) {
+    document.querySelectorAll('[data-accion="panel-home"]').forEach((b) => b.classList.toggle('activo', b.dataset.panel === panel));
+}
+
+let ignorarScrollHasta = 0;
+
+alHacerClic('panel-home', (boton) => {
+    panelHome = boton.dataset.panel;
+    marcarPestana(panelHome);
+    const contenedor = document.getElementById('home-deslizable');
+    ignorarScrollHasta = Date.now() + 700; // durante la animación llegan scrolls intermedios que no deben cambiar la pestaña
+    contenedor?.scrollTo({ left: indicePanel(panelHome) * contenedor.clientWidth, behavior: 'smooth' });
+});
+
+// El scroll no burbujea: se escucha en captura para saber cuándo el usuario desliza con el dedo.
+document.addEventListener('scroll', (e) => {
+    if (e.target.id !== 'home-deslizable' || e.target.clientWidth === 0 || Date.now() < ignorarScrollHasta) return;
+    const panel = e.target.scrollLeft > e.target.clientWidth / 2 ? 'pendientes' : 'ahorros';
+    if (panel === panelHome) return;
+    panelHome = panel;
+    marcarPestana(panel);
+}, true);
+
+// Si se gira el celular o se cambia el tamaño, la lista compacta y la vista de tarjetas cambian de lugar.
+window.matchMedia('(max-width: 767px)').addEventListener('change', () => repintarCompleto());
+
+alHacerClic('alternar-filtros', (boton) => {
+    filtrosAbiertos = !boton.closest('.ux-filtros').classList.contains('abierto');
+    boton.closest('.ux-filtros').classList.toggle('abierto', filtrosAbiertos);
+});
 
 // Para cuando cambian los controles de la pantalla y no solo los datos.
 function repintarCompleto() {
@@ -350,6 +395,10 @@ alHacerClic('abrir-pendiente', (boton) => {
     formulario.elements.categoria_id.innerHTML = opcionesCategoria(pendiente?.categoria_id);
     formulario.elements.responsable.innerHTML = opcionesResponsable(pendiente?.responsable ?? sesion.integrante);
     document.getElementById('m-pendiente-titulo').textContent = pendiente ? 'Editar pendiente' : 'Nuevo pendiente';
+    // Eliminar vive aquí porque en celular la fila solo muestra Completar; solo lo ve quien lo registró.
+    const eliminar = document.getElementById('m-pendiente-eliminar');
+    eliminar.hidden = !(pendiente && pendiente.registrado_por === sesion.integrante);
+    eliminar.dataset.id = pendiente?.id ?? '';
     if (pendiente) {
         formulario.elements.descripcion.value = pendiente.descripcion;
         formulario.elements.justificacion.value = pendiente.justificacion;
@@ -421,6 +470,7 @@ alHacerClic('eliminar-pendiente', async (boton) => {
     if (!acepta) return;
     try {
         await pendientes.eliminarPendiente(pendiente.id);
+        cerrarModal('m-pendiente');
         aviso('Pendiente eliminado.');
     } catch (error) {
         aviso('No se pudo eliminar el pendiente.', 'error');

@@ -1,12 +1,11 @@
 // Inicio, pantalla de un proyecto de ahorro, su historial y sus modales.
 
 import { ICONOS_PROYECTO, INTEGRANTES } from '../constantes.js';
-import { aportesDe, aportesSinProyecto, estado, proyectoPorId, resumen, hayQueMigrar } from '../ahorros.js';
+import { aportesDe, estado, proyectoPorId, resumen } from '../ahorros.js';
 import { sesion } from '../sesion.js';
 import { cajaError, escapar, fechaHora, moneda, porcentaje } from '../ui.js';
 
 const cargando = '<div class="ux-vacio"><i class="fa-solid fa-spinner fa-spin"></i>Cargando…</div>';
-const textoModo = (p) => (p.modo === 'total_compartido' ? 'Total compartido' : 'Cada uno su meta');
 const esCreador = (p) => p.creado_por === sesion.integrante;
 
 const tarjetaPersona = (persona) => `
@@ -22,54 +21,6 @@ const tarjetaPersona = (persona) => `
             <span>de ${moneda(persona.meta)}${persona.reparto !== null ? ` (${porcentaje(persona.reparto)})` : ''}</span>
         </div>
     </div>`;
-
-const avisoMigracion = () => `
-    <div class="ux-aviso ux-aviso-pendiente">
-        <i class="fa-solid fa-triangle-exclamation"></i>
-        <div>
-            <strong>Hay ${aportesSinProyecto().length} aportes de Brazil 2027 por actualizar</strong>
-            <span>Hasta que se actualicen no se puede aportar. Descarga un respaldo y confirma, toma un minuto.</span>
-            <div class="ux-mt-sm"><button class="ux-btn ux-btn-sm" data-accion="abrir-migracion"><i class="fa-solid fa-wand-magic-sparkles"></i>Actualizar datos</button></div>
-        </div>
-    </div>`;
-
-function tarjetaProyecto(proyecto) {
-    const r = resumen(proyecto);
-    const archivado = proyecto.estado === 'archivado';
-    return `
-        <a class="ux-card ux-nav-card" href="#/ahorros/${escapar(proyecto.id)}">
-            <div class="ux-nav-card-cab">
-                <div class="ux-nav-card-icono"><i class="fa-solid ${escapar(proyecto.icono || 'fa-piggy-bank')}"></i></div>
-                <div><h3>${escapar(proyecto.nombre)}</h3><small>${textoModo(proyecto)}${archivado ? ' · Archivado' : ''}</small></div>
-            </div>
-            <div class="ux-cifra-sm">${moneda(r.total)}</div>
-            <div class="ux-progreso"><span data-ancho="${r.porcentaje}"></span></div>
-            <div class="ux-nav-card-pie"><span>${porcentaje(r.porcentaje)} de ${moneda(r.metaGlobal)}</span><span>Faltan ${moneda(r.faltan)}</span></div>
-        </a>`;
-}
-
-export function vistaInicio() {
-    const saludo = `
-    <div class="ux-pagina">
-        <div><h1>Hola, ${escapar(sesion.integrante)}</h1><p>Esto es lo que la familia tiene en marcha.</p></div>
-        <div class="ux-acciones"><button class="ux-btn" data-accion="abrir-proyecto"><i class="fa-solid fa-plus"></i>Nuevo proyecto</button></div>
-    </div>`;
-    if (!estado.cargado) return saludo + cargando;
-
-    const activos = estado.proyectos.filter((p) => p.estado !== 'archivado');
-    const archivados = estado.proyectos.filter((p) => p.estado === 'archivado');
-    const nuevo = `
-        <button class="ux-card ux-nav-card ux-nav-card-nuevo" data-accion="abrir-proyecto">
-            <div><i class="fa-solid fa-plus"></i><div>Nuevo proyecto de ahorro</div></div>
-        </button>`;
-    return `${saludo}
-    ${hayQueMigrar() ? avisoMigracion() : ''}
-    <h2 class="ux-etiqueta">Ahorros</h2>
-    <div class="ux-rejilla ux-rejilla-3 ux-mt-sm">${activos.map(tarjetaProyecto).join('')}${nuevo}</div>
-    ${archivados.length ? `
-    <h2 class="ux-etiqueta ux-mt">Archivados</h2>
-    <div class="ux-rejilla ux-rejilla-3 ux-mt-sm">${archivados.map(tarjetaProyecto).join('')}</div>` : ''}`;
-}
 
 export function vistaAhorro(id) {
     if (!estado.cargado) return cargando;
