@@ -17,4 +17,13 @@ export const ICONOS_PROYECTO = [
     { clase: 'fa-gift', nombre: 'Regalo' },
 ];
 
+// Categorías con las que arranca la familia; después se editan desde la app.
+export const CATEGORIAS_INICIALES = [
+    { id: 'hogar', nombre: 'Hogar' },
+    { id: 'carro', nombre: 'Carro' },
+    { id: 'campamento', nombre: 'Campamento' },
+    { id: 'viaje', nombre: 'Viaje' },
+    { id: 'musica', nombre: 'Música' },
+];
+
 export const NOMBRE_APP = 'Family-Pro';
