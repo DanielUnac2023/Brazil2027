@@ -1,2 +1,0 @@
-apiKey: "AIzaSyASnPyDR2tJswE7VyyqrIPIzmF-hn0zy1w"
-databaseURL: "https://brazil2027-3560c-default-rtdb.firebaseio.com/"
