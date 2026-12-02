@@ -127,6 +127,71 @@ await caso('migración: no se puede cambiar el monto ajeno aunque se agregue pro
 });
 await caso('migración: un aporte ya etiquetado no se reasigna a otro proyecto', () => assertFails(update(ref(jai, 'ahorros/v2'), { proyecto_id: 'p1' })));
 
+/* ---------- Categorías y pendientes (u1 = Daniel, u2 = Jaime) ---------- */
+const pend = (extra = {}) => ({
+  descripcion: 'Pintar el carro', justificacion: 'Para venderlo', categoria_id: 'carro', prioridad: 'alta',
+  responsable: 'Adry', registrado_por: 'Daniel', estado: 'pendiente', created_at: 1, updated_at: 1, ...extra,
+});
+
+await caso('sin sesión no lee categorías ni pendientes', async () => {
+  await assertFails(get(ref(db(), 'categorias')));
+  await assertFails(get(ref(db(), 'pendientes')));
+});
+await caso('un integrante crea y lee categorías', async () => {
+  await assertSucceeds(set(ref(dan, 'categorias/carro'), { nombre: 'Carro', created_at: 1 }));
+  await assertSucceeds(get(ref(jai, 'categorias')));
+});
+await caso('categoría con nombre vacío, largo o campo extra se rechaza', async () => {
+  await assertFails(set(ref(dan, 'categorias/x'), { nombre: '', created_at: 1 }));
+  await assertFails(set(ref(dan, 'categorias/x'), { nombre: 'a'.repeat(41), created_at: 1 }));
+  await assertFails(set(ref(dan, 'categorias/x'), { nombre: 'Ok', created_at: 1, admin: true }));
+});
+await caso('un integrante renombra y elimina una categoría', async () => {
+  await assertSucceeds(set(ref(jai, 'categorias/temp'), { nombre: 'Temp', created_at: 1 }));
+  await assertSucceeds(update(ref(dan, 'categorias/temp'), { nombre: 'Temporal' }));
+  await assertSucceeds(set(ref(jai, 'categorias/temp'), null));
+});
+
+await caso('registra un pendiente completo', () => assertSucceeds(set(ref(dan, 'pendientes/t1'), pend({ fecha_limite: '2026-12-31' }))));
+await caso('pendiente sin fecha límite es válido', () => assertSucceeds(set(ref(dan, 'pendientes/t2'), pend())));
+await caso('no se registra a nombre de otro', () => assertFails(set(ref(jai, 'pendientes/t3'), pend({ registrado_por: 'Daniel' }))));
+await caso('categoría inexistente se rechaza', () => assertFails(set(ref(dan, 'pendientes/t3'), pend({ categoria_id: 'nada' }))));
+await caso('prioridad, responsable y estado inválidos se rechazan', async () => {
+  await assertFails(set(ref(dan, 'pendientes/t3'), pend({ prioridad: 'urgente' })));
+  await assertFails(set(ref(dan, 'pendientes/t3'), pend({ responsable: 'Pedro' })));
+  await assertFails(set(ref(dan, 'pendientes/t3'), pend({ estado: 'otro' })));
+});
+await caso('descripción vacía o muy larga y justificación vacía se rechazan', async () => {
+  await assertFails(set(ref(dan, 'pendientes/t3'), pend({ descripcion: '' })));
+  await assertFails(set(ref(dan, 'pendientes/t3'), pend({ descripcion: 'a'.repeat(201) })));
+  await assertFails(set(ref(dan, 'pendientes/t3'), pend({ justificacion: '' })));
+});
+await caso('fecha límite con formato inválido o campo extra se rechaza', async () => {
+  await assertFails(set(ref(dan, 'pendientes/t3'), pend({ fecha_limite: '31/12/2026' })));
+  await assertFails(set(ref(dan, 'pendientes/t3'), pend({ admin: true })));
+});
+await caso('pendiente nuevo no puede nacer con datos de completado', () =>
+  assertFails(set(ref(dan, 'pendientes/t3'), pend({ completado_por: 'Daniel', completado_at: 5 }))));
+
+await caso('otro integrante edita un pendiente de la familia', () => assertSucceeds(update(ref(jai, 'pendientes/t1'), { responsable: 'Jaime', updated_at: 2 })));
+await caso('no se cambia quién lo registró ni cuándo', async () => {
+  await assertFails(update(ref(jai, 'pendientes/t1'), { registrado_por: 'Jaime' }));
+  await assertFails(update(ref(jai, 'pendientes/t1'), { created_at: 99 }));
+});
+await caso('completa a su nombre', () => assertSucceeds(update(ref(jai, 'pendientes/t1'), { estado: 'completado', completado_por: 'Jaime', completado_at: 5, updated_at: 3 })));
+await caso('completar a nombre de otro se rechaza', () => assertFails(update(ref(jai, 'pendientes/t2'), { estado: 'completado', completado_por: 'Daniel', completado_at: 5 })));
+await caso('completar sin dejar quién ni cuándo se rechaza', () => assertFails(update(ref(jai, 'pendientes/t2'), { estado: 'completado' })));
+await caso('un completado no cambia su autor al editarlo otro integrante', () => assertFails(update(ref(dan, 'pendientes/t1'), { completado_por: 'Daniel' })));
+await caso('reabrir exige quitar quién y cuándo lo completó', async () => {
+  await assertFails(update(ref(dan, 'pendientes/t1'), { estado: 'pendiente' }));
+  await assertSucceeds(update(ref(dan, 'pendientes/t1'), { estado: 'pendiente', completado_por: null, completado_at: null, updated_at: 4 }));
+});
+await caso('solo quien lo registró lo elimina', async () => {
+  await assertFails(set(ref(jai, 'pendientes/t2'), null));
+  await assertSucceeds(set(ref(dan, 'pendientes/t2'), null));
+});
+await caso('sin sesión no escribe pendientes', () => assertFails(set(ref(db(), 'pendientes/t9'), pend())));
+
 await reiniciar(false);
 await caso('sin código configurado nadie puede registrarse', () => assertFails(reclamar(db('u1', 'a@x.test'), 'u1', 'a@x.test', 'Daniel', 'null')));
 
