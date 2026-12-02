@@ -3,15 +3,21 @@
 import './firebase.js';
 import { INTEGRANTES, META_BRAZIL_POR_DEFECTO, NOMBRE_APP } from './constantes.js';
 import * as ahorros from './ahorros.js';
+import * as pendientes from './pendientes.js';
 import { rutaActual } from './router.js';
 import { alCambiarSesion, cerrarSesion, completarPerfil, iniciarSesion, mensajeDe, reenviarClave, registrar, sesion } from './sesion.js';
 import { abrirModal, alEnviar, alHacerClic, aviso, cerrarModal, confirmar, ejecutar, iniciarEventos, mostrarError } from './ui.js';
 import { cargandoHtml, vistaLogin, vistaPerfil, vistaRegistro } from './vistas/acceso.js';
 import { historialHtml, vistaAhorro, vistaInicio } from './vistas/ahorro.js';
 import { alternarMenu, marcoApp, menuHtml } from './vistas/marco.js';
+import {
+    actualizarPendientes, categoriasHtml, guardarVista, opcionesCategoria, opcionesResponsable,
+    seccionPendientesInicio, vistaGuardada, vistaHistorial, vistaPendientes,
+} from './vistas/pendientes.js';
 
 const raiz = document.getElementById('raiz');
 let marcoPuesto = false;
+let vistaPendientesActual = vistaGuardada();
 
 const titulo = (pagina) => { document.title = `${NOMBRE_APP} - ${pagina}`; };
 
@@ -31,11 +37,29 @@ function pintar() {
         titulo(`Ahorro ${ahorros.proyectoPorId(ruta.id)?.nombre ?? ''}`.trim());
         contenido.innerHTML = vistaAhorro(ruta.id);
         document.getElementById('historial-lista').innerHTML = historialHtml(ruta.id);
+    } else if (ruta.nombre === 'pendientes') {
+        titulo('Pendientes');
+        // Con datos en vivo solo se repinta la lista, así el buscador no pierde el foco.
+        if (contenido.dataset.pantalla !== 'pendientes' || !actualizarPendientes(vistaPendientesActual)) {
+            contenido.innerHTML = vistaPendientes(vistaPendientesActual);
+        }
+    } else if (ruta.nombre === 'historial') {
+        titulo('Pendientes completados');
+        contenido.innerHTML = vistaHistorial();
     } else {
         titulo('Inicio');
-        contenido.innerHTML = vistaInicio();
+        contenido.innerHTML = vistaInicio() + seccionPendientesInicio();
     }
+    contenido.dataset.pantalla = ruta.nombre;
+    document.getElementById('categorias-lista').innerHTML = categoriasHtml();
     fijarAnchos();
+}
+
+// Para cuando cambian los controles de la pantalla y no solo los datos.
+function repintarCompleto() {
+    const contenido = document.getElementById('contenido');
+    if (contenido) contenido.dataset.pantalla = '';
+    pintar();
 }
 
 function render() {
@@ -43,6 +67,7 @@ function render() {
 
     if (!sesion.usuario) {
         ahorros.detener();
+        pendientes.detener();
         marcoPuesto = false;
         const registro = rutaActual().nombre === 'registro';
         titulo(registro ? 'Crear cuenta' : 'Iniciar sesión');
@@ -52,6 +77,7 @@ function render() {
 
     if (!sesion.integrante) {
         ahorros.detener();
+        pendientes.detener();
         marcoPuesto = false;
         titulo('Un último paso');
         raiz.innerHTML = vistaPerfil();
@@ -61,7 +87,9 @@ function render() {
     if (!marcoPuesto) {
         raiz.innerHTML = marcoApp();
         marcoPuesto = true;
-        ahorros.iniciar(pintar, () => aviso('No se pudieron leer los datos. Revisa tu conexión o tus permisos.', 'error'));
+        const alFallar = () => aviso('No se pudieron leer los datos. Revisa tu conexión o tus permisos.', 'error');
+        ahorros.iniciar(pintar, alFallar);
+        pendientes.iniciar(pintar, alFallar);
     }
     pintar();
 }
@@ -285,6 +313,181 @@ alEnviar('migracion', (f) => ejecutar(f, async () => {
     cerrarModal('m-migracion');
     aviso('Datos actualizados. Ya puedes aportar a Brazil 2027.');
 }, () => 'No se pudo actualizar. Tus datos no cambiaron; revisa la conexión e inténtalo de nuevo.'));
+
+/* ---------- Pendientes ---------- */
+
+alHacerClic('vista', (boton) => {
+    vistaPendientesActual = boton.dataset.vista === 'tarjetas' ? 'tarjetas' : 'tabla';
+    guardarVista(vistaPendientesActual);
+    repintarCompleto();
+});
+
+// Los filtros actúan al escribir o elegir, sin botón de aplicar.
+document.addEventListener('input', (e) => {
+    const clave = e.target.dataset?.filtro;
+    if (!clave || !(clave in pendientes.filtros) || e.target.tagName === 'BUTTON') return;
+    pendientes.filtros[clave] = e.target.value;
+    actualizarPendientes(vistaPendientesActual);
+});
+
+alHacerClic('quitar-filtro', (boton) => {
+    pendientes.filtros[boton.dataset.filtro] = '';
+    repintarCompleto();
+});
+
+alHacerClic('restablecer-filtros', () => {
+    pendientes.restablecerFiltros();
+    repintarCompleto();
+});
+
+alHacerClic('abrir-pendiente', (boton) => {
+    if (pendientes.estado.categorias.length === 0) { aviso('Las categorías todavía se están cargando. Inténtalo de nuevo.', 'error'); return; }
+    const formulario = document.querySelector('#m-pendiente form');
+    const pendiente = pendientes.estado.pendientes.find((p) => p.id === boton.dataset.id);
+    formulario.reset();
+    mostrarError(formulario, '');
+    formulario.elements.id.value = pendiente?.id ?? '';
+    formulario.elements.categoria_id.innerHTML = opcionesCategoria(pendiente?.categoria_id);
+    formulario.elements.responsable.innerHTML = opcionesResponsable(pendiente?.responsable ?? sesion.integrante);
+    document.getElementById('m-pendiente-titulo').textContent = pendiente ? 'Editar pendiente' : 'Nuevo pendiente';
+    if (pendiente) {
+        formulario.elements.descripcion.value = pendiente.descripcion;
+        formulario.elements.justificacion.value = pendiente.justificacion;
+        formulario.elements.prioridad.value = pendiente.prioridad;
+        formulario.elements.fecha_limite.value = pendiente.fecha_limite ?? '';
+    }
+    abrirModal('m-pendiente');
+});
+
+alEnviar('pendiente', (f) => {
+    const id = f.elements.id.value;
+    const datos = {
+        descripcion: f.elements.descripcion.value.trim(),
+        justificacion: f.elements.justificacion.value.trim(),
+        categoria_id: f.elements.categoria_id.value,
+        responsable: f.elements.responsable.value,
+        prioridad: f.elements.prioridad.value,
+        fecha_limite: f.elements.fecha_limite.value,
+    };
+    return ejecutar(f, async () => {
+        if (!datos.descripcion) throw new Error('Escribe qué hay que hacer.');
+        if (!datos.categoria_id) throw new Error('Elige una categoría.');
+        if (!datos.justificacion) throw new Error('Cuenta por qué hay que hacerlo.');
+        if (id) await pendientes.editarPendiente(id, datos);
+        else await pendientes.crearPendiente(datos, sesion.integrante);
+        cerrarModal('m-pendiente');
+        aviso(id ? 'Pendiente actualizado.' : 'Pendiente registrado.');
+    }, (e) => (e.code ? 'No se pudo guardar el pendiente.' : e.message));
+});
+
+alHacerClic('completar-pendiente', async (boton) => {
+    const pendiente = pendientes.estado.pendientes.find((p) => p.id === boton.dataset.id);
+    if (!pendiente) return;
+    const acepta = await confirmar({
+        titulo: `¿Marcar «${pendiente.descripcion}» como completado?`,
+        detalle: `Quedará en el historial a nombre de ${sesion.integrante}. Podrás reabrirlo si hace falta.`,
+        icono: 'fa-check', aceptar: 'Completar', peligro: false, exito: true,
+    });
+    if (!acepta) return;
+    try {
+        await pendientes.completarPendiente(pendiente.id, sesion.integrante);
+        aviso('Pendiente completado.');
+    } catch (error) {
+        aviso('No se pudo completar el pendiente.', 'error');
+    }
+});
+
+alHacerClic('reabrir-pendiente', async (boton) => {
+    const pendiente = pendientes.estado.pendientes.find((p) => p.id === boton.dataset.id);
+    if (!pendiente) return;
+    const acepta = await confirmar({
+        titulo: `¿Reabrir «${pendiente.descripcion}»?`,
+        detalle: 'Volverá a la lista de activos y se quitará quién lo completó.',
+        icono: 'fa-rotate-left', aceptar: 'Reabrir', peligro: false,
+    });
+    if (!acepta) return;
+    try {
+        await pendientes.reabrirPendiente(pendiente.id);
+        aviso('Pendiente reabierto.');
+    } catch (error) {
+        aviso('No se pudo reabrir el pendiente.', 'error');
+    }
+});
+
+alHacerClic('eliminar-pendiente', async (boton) => {
+    const pendiente = pendientes.estado.pendientes.find((p) => p.id === boton.dataset.id);
+    if (!pendiente || pendiente.registrado_por !== sesion.integrante) return;
+    const acepta = await confirmar({ titulo: `¿Eliminar «${pendiente.descripcion}»?` });
+    if (!acepta) return;
+    try {
+        await pendientes.eliminarPendiente(pendiente.id);
+        aviso('Pendiente eliminado.');
+    } catch (error) {
+        aviso('No se pudo eliminar el pendiente.', 'error');
+    }
+});
+
+/* ---------- Categorías ---------- */
+
+function reiniciarFormularioCategoria() {
+    const formulario = document.querySelector('#m-categorias form');
+    formulario.reset();
+    mostrarError(formulario, '');
+    formulario.elements.id.value = '';
+    document.getElementById('c-etiqueta').textContent = 'Nueva categoría';
+    document.getElementById('c-guardar').innerHTML = '<i class="fa-solid fa-plus"></i>Agregar';
+    document.getElementById('c-cancelar-fila').hidden = true;
+    return formulario;
+}
+
+alHacerClic('abrir-categorias', () => {
+    reiniciarFormularioCategoria();
+    abrirModal('m-categorias');
+});
+
+alHacerClic('editar-categoria', (boton) => {
+    const categoria = pendientes.categoriaPorId(boton.dataset.id);
+    if (!categoria) return;
+    const formulario = reiniciarFormularioCategoria();
+    formulario.elements.id.value = categoria.id;
+    formulario.elements.nombre.value = categoria.nombre;
+    document.getElementById('c-etiqueta').textContent = `Renombrar «${categoria.nombre}»`;
+    document.getElementById('c-guardar').innerHTML = '<i class="fa-solid fa-floppy-disk"></i>Guardar';
+    document.getElementById('c-cancelar-fila').hidden = false;
+    formulario.elements.nombre.focus();
+});
+
+alHacerClic('cancelar-categoria', () => reiniciarFormularioCategoria());
+
+alEnviar('categoria', (f) => {
+    const id = f.elements.id.value;
+    const nombre = f.elements.nombre.value.trim();
+    return ejecutar(f, async () => {
+        if (!nombre) throw new Error('Escribe el nombre de la categoría.');
+        if (id) await pendientes.renombrarCategoria(id, nombre);
+        else await pendientes.crearCategoria(nombre);
+        reiniciarFormularioCategoria();
+        aviso(id ? 'Categoría renombrada.' : 'Categoría agregada.');
+    }, (e) => (e.code ? 'No se pudo guardar la categoría.' : e.message));
+});
+
+alHacerClic('eliminar-categoria', async (boton) => {
+    const categoria = pendientes.categoriaPorId(boton.dataset.id);
+    if (!categoria) return;
+    const usos = pendientes.usosDeCategoria(categoria.id);
+    if (usos > 0) {
+        aviso(`«${categoria.nombre}» ${usos === 1 ? 'la usa 1 pendiente' : `la usan ${usos} pendientes`}; no se puede eliminar.`, 'error');
+        return;
+    }
+    const acepta = await confirmar({ titulo: `¿Eliminar la categoría «${categoria.nombre}»?` });
+    if (!acepta) return;
+    try {
+        await pendientes.eliminarCategoria(categoria.id);
+        aviso('Categoría eliminada.');
+    } catch (error) {
+        aviso(error.code ? 'No se pudo eliminar la categoría.' : error.message, 'error');
+    }
+});
 
 iniciarEventos();
 render();
