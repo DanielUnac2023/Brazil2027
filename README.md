@@ -53,6 +53,13 @@ Necesita Node y Java. Prueba el registro con código, que nadie suplante a otro 
 cree, edite y borre sus propios aportes, que solo el creador edite un proyecto, que el reparto sume 100 y la
 migración, además de las categorías y los pendientes. Debe terminar con 70 bien y 0 con falla.
 
+## Inicio
+
+Dos paneles, Ahorros y Pendientes. En celular son pestañas que también se deslizan con el dedo; en pantallas
+anchas se ven lado a lado. Ahorros muestra una fila por proyecto con su ícono, nombre y porcentaje de avance,
+todas en una misma tarjeta. Pendientes muestra el resumen y los 5 más urgentes. Cada panel tiene su botón para
+crear un proyecto o un pendiente.
+
 ## Proyectos de ahorro
 
 Cada proyecto (`proyectos/{id}`) tiene un modo:
@@ -80,7 +87,9 @@ No cambia ni borra montos ni fechas. Mientras no se migre no se puede aportar. D
 Lo que la familia tiene por hacer. Cada pendiente guarda descripción, justificación, categoría, prioridad
 (alta, media o baja), responsable, fecha límite opcional y quién lo registró.
 
-- **Activos**: tabla o tarjetas (la elección se recuerda en el navegador), con búsqueda, filtros por categoría,
+- **Activos**: tabla o tarjetas en pantallas anchas (la elección se recuerda en el navegador); en celular siempre
+  es una lista compacta, con los filtros plegados detrás del botón "Filtros y orden". Tocar una fila abre el
+  pendiente para editarlo y desde ahí se elimina. Con búsqueda, filtros por categoría,
   prioridad y responsable, y orden por vencimiento, categoría, prioridad o más recientes. Vencido se marca en
   rojo; hoy o dentro de los próximos 3 días, en ámbar.
 - **Completados**: historial con quién lo completó y cuándo. Cualquiera puede reabrirlo; al reabrirlo se borra
@@ -124,3 +133,4 @@ mostrará un aviso de que no se pudieron leer los datos.
   respaldo y reglas cerradas a los integrantes.
 - 2026-12-02: pendientes de la familia con categorías editables, filtros, vista de tabla o tarjetas e historial
   de completados.
+- 2026-12-02: Home con paneles deslizables de Ahorros y Pendientes, listas compactas en celular y filtros plegables.
