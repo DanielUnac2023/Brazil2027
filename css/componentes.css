@@ -53,6 +53,13 @@
 .ux-rejilla > .ux-card { margin-top: 0; min-width: 0; }
 @media (min-width: 640px) { .ux-rejilla-2, .ux-rejilla-3, .ux-rejilla-4 { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1100px) { .ux-rejilla-3 { grid-template-columns: repeat(3, 1fr); } .ux-rejilla-4 { grid-template-columns: repeat(4, 1fr); } }
+/* En celular las tarjetas por integrante se juntan en una sola, con una fila por persona. */
+@media (max-width: 639px) {
+    .ux-rejilla-4 { gap: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .ux-rejilla-4 > .ux-card { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; padding: 10px 14px; }
+    .ux-rejilla-4 > .ux-card:last-child { border-bottom: 0; }
+    .ux-rejilla-4 .ux-integrante-cab { margin-bottom: 2px; }
+}
 
 /* Tarjeta de navegación (inicio y celular) */
 .ux-nav-card { display: block; color: var(--text); padding: 18px; transition: border-color .15s, transform .15s; }
@@ -131,6 +138,16 @@
 .ux-filtros-fila .ux-buscar { grid-column: 1 / -1; }
 @media (min-width: 992px) { .ux-filtros-fila { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr) auto; } .ux-filtros-fila .ux-buscar { grid-column: auto; } }
 .ux-filtros-aplicados { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ux-filtros-aplicados:empty { display: none; }
+.ux-solo-movil { display: none; }
+/* En celular solo se ve el buscador; el resto de filtros se despliega con un botón. */
+@media (max-width: 767px) {
+    .ux-filtros { padding: 10px 12px; margin-bottom: 12px; }
+    .ux-filtros-fila { gap: 8px; }
+    .ux-filtros:not(.abierto) .ux-filtro-extra { display: none; }
+    .ux-solo-movil { display: inline-flex; }
+    .ux-filtros-fila > .ux-solo-movil { grid-column: 1 / -1; justify-content: center; }
+}
 
 .ux-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--card-soft); border: 1px solid var(--border); font-size: 12px; color: var(--text); }
 .ux-chip button { background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; }
@@ -169,18 +186,25 @@
 .ux-vence-pronto { color: var(--warning); font-weight: 700; }
 .ux-vence-normal { color: var(--text); }
 
+.ux-tabla tr[data-accion] { cursor: pointer; }
+
+/* En celular cada fila es un renglón de lista: título arriba, datos en una línea y una sola acción. */
 @media (max-width: 767px) {
     .ux-tabla thead { display: none; }
-    .ux-tabla, .ux-tabla tbody, .ux-tabla tr, .ux-tabla td { display: block; width: 100%; }
-    .ux-tabla tr { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .ux-tabla, .ux-tabla tbody { display: block; width: 100%; }
+    .ux-tabla tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
     .ux-tabla tbody tr:last-child { border-bottom: 0; }
-    .ux-tabla td { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border: 0; text-align: right; }
-    .ux-tabla td::before { content: attr(data-label); flex: none; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; text-align: left; padding-top: 2px; }
-    .ux-tabla td.ux-titulo { display: block; text-align: left; font-size: 16px; padding-bottom: 8px; }
-    .ux-tabla td.ux-titulo::before { display: none; }
-    .ux-tabla td.ux-acciones-celda { justify-content: flex-end; padding-top: 10px; }
-    .ux-tabla td.ux-acciones-celda .ux-btn:first-child { margin-left: 0; }
-    .ux-tabla td.ux-acciones-celda::before { display: none; }
+    .ux-tabla td { display: block; width: auto; padding: 0; border: 0; font-size: 12px; color: var(--muted); }
+    .ux-tabla td::before { display: none; }
+    .ux-tabla td.ux-titulo { order: 0; flex: 1 1 calc(100% - 52px); min-width: 0; font-size: 15px; color: var(--text); }
+    .ux-tabla td.ux-titulo .ux-fuerte { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ux-tabla td.ux-titulo .ux-secundario { display: none; }
+    .ux-tabla td.ux-acciones-celda { order: 1; margin-left: auto; }
+    .ux-tabla td.ux-acciones-celda .ux-btn { margin-left: 0; min-width: 38px; }
+    .ux-tabla td:not(.ux-titulo):not(.ux-acciones-celda) { order: 2; }
+    .ux-tabla td .ux-estado { font-size: 11px; padding: 1px 7px; gap: 4px; }
+    .ux-tabla tr { gap: 3px 6px; }
+    .ux-solo-escritorio { display: none !important; }
 }
 
 /* Vista de tarjetas (alternativa a la tabla, también en escritorio) */
@@ -199,6 +223,36 @@
 .ux-lista-item:last-child { border-bottom: 0; }
 .ux-lista-item .ux-monto { font-weight: 700; color: var(--primary); white-space: nowrap; }
 .ux-lista-der { display: flex; align-items: center; gap: 6px; }
+
+/* ---------- Home: paneles que se deslizan (Ahorros / Pendientes) ---------- */
+
+button.ux-subtab { background: none; border: 0; border-bottom: 2px solid transparent; font: inherit; font-weight: 600; cursor: pointer; }
+button.ux-subtab.activo { border-bottom-color: var(--primary); }
+.ux-deslizable { display: flex; align-items: flex-start; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ux-deslizable::-webkit-scrollbar { display: none; }
+.ux-panel { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.ux-solo-ancho { display: none; }
+.ux-panel-barra { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+@media (min-width: 992px) {
+    .ux-deslizable { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+    .ux-panel-tabs { display: none; }
+    .ux-solo-ancho { display: block; }
+    .ux-panel-barra { justify-content: space-between; align-items: center; }
+}
+
+/* Lista minimalista: una fila por elemento dentro de una sola tarjeta */
+.ux-fila-lista { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text); }
+.ux-fila-lista:last-child { border-bottom: 0; }
+a.ux-fila-lista:hover { background: var(--card-soft); }
+.ux-fila-lista .ux-nav-card-icono { width: 34px; height: 34px; font-size: 15px; border-radius: 9px; }
+.ux-fila-lista-titulo { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ux-fila-lista-valor { flex: none; font-weight: 700; color: var(--primary); white-space: nowrap; }
+.ux-fila-lista-valor.ux-vence-vencido { font-size: 12px; color: var(--danger-text); }
+.ux-fila-lista-valor.ux-vence-pronto { font-size: 12px; color: var(--warning); }
+.ux-fila-lista-valor.ux-vence-normal, .ux-fila-lista-valor.ux-vence-sin { font-size: 12px; font-weight: 500; color: var(--muted); }
+.ux-fila-apagada { opacity: .6; }
+.ux-lista-seccion { padding: 10px 16px 4px; border-top: 1px solid var(--border); }
+.ux-pie-izq { margin-right: auto; }
 
 /* ---------- Modal (elemento <dialog>) ---------- */
 

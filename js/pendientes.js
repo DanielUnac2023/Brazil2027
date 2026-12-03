@@ -134,6 +134,12 @@ export function activosFiltrados() {
     return lista.sort(criterios[filtros.orden] ?? criterios.vencimiento);
 }
 
+// Los pendientes activos más urgentes, sin tener en cuenta los filtros de la pantalla Pendientes.
+export function proximos(cantidad) {
+    const porFecha = (a, b) => (a.fecha_limite || '9999-12-31').localeCompare(b.fecha_limite || '9999-12-31');
+    return activos().sort((a, b) => porFecha(a, b) || PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad]).slice(0, cantidad);
+}
+
 // Lo más reciente primero.
 export const completadosOrdenados = () => completados().sort((a, b) => (b.completado_at || 0) - (a.completado_at || 0));
 
