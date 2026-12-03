@@ -55,10 +55,14 @@ migración, además de las categorías y los pendientes. Debe terminar con 70 bi
 
 ## Inicio
 
-Dos paneles, Ahorros y Pendientes. En celular son pestañas que también se deslizan con el dedo; en pantallas
-anchas se ven lado a lado. Ahorros muestra una fila por proyecto con su ícono, nombre y porcentaje de avance,
-todas en una misma tarjeta. Pendientes muestra el resumen y los 5 más urgentes. Cada panel tiene su botón para
-crear un proyecto o un pendiente.
+Se adapta al ancho. Desde 992 px (PC, con menú lateral) son tarjetas: una por proyecto de ahorro con su monto,
+barra y lo que falta, y una de pendientes con vencidos y próximos; arriba están los botones para crear un
+pendiente o un proyecto. Por debajo de 992 px (celular y tableta) son dos pestañas, Ahorros y Pendientes, que
+también se deslizan con el dedo: Ahorros muestra una fila por proyecto con su ícono, nombre y porcentaje, todas
+en una misma tarjeta, y Pendientes el resumen y los 5 más urgentes, cada panel con su botón de crear.
+
+En celular los modales ocupan la pantalla visible (altura `100%` de un elemento fijo, no `100vh`), para que
+Guardar no quede tapado por la barra del navegador.
 
 ## Proyectos de ahorro
 
@@ -134,3 +138,4 @@ mostrará un aviso de que no se pudieron leer los datos.
 - 2026-12-02: pendientes de la familia con categorías editables, filtros, vista de tabla o tarjetas e historial
   de completados.
 - 2026-12-02: Home con paneles deslizables de Ahorros y Pendientes, listas compactas en celular y filtros plegables.
+- 2026-12-02: en PC el Home vuelve a ser de tarjetas; los modales en celular ya no tapan el botón Guardar.
